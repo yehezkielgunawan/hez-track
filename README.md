@@ -4,6 +4,8 @@ Hez Track is a self-hostable website analytics app. Run your own instance to reg
 
 **Cloudflare Workers is currently the only supported deployment target.** Your instance runs in your own Cloudflare account and uses one Worker and one D1 database.
 
+Already running Hez Track? Follow the [Quick start guide](docs/quick-start.md) to record your first page view.
+
 ## Deploy to Cloudflare
 
 To deploy with a custom domain, export `WORKER_HOSTNAME` with a hostname in your Cloudflare account, for example `export WORKER_HOSTNAME=analytics.example.com`. Leave it unset if you don't need a custom domain.
