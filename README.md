@@ -71,9 +71,10 @@ pnpm exec cf d1 migrations apply "$D1_DATABASE_ID" --local
 pnpm run dev
 ```
 
-`--local` applies the schema only to the local database. To check the types, build, and inspect the login route:
+`--local` applies the schema only to the local database. To run the test suite, check types, build, and inspect the login route:
 
 ```sh
+pnpm test
 pnpm run typecheck
 pnpm run build
 pnpm exec hono request /login
