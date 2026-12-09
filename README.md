@@ -1,8 +1,12 @@
-# Hez Track
+# <img src="./src/logo.svg" alt="" width="32" height="32"> Hez Track
 
-Hez Track is a small website analytics app you run in your own Cloudflare account. It uses one Worker and one D1 database. An owner can register sites and see page views by path and custom events by name.
+Hez Track is a self-hostable website analytics app. Run your own instance to register sites and see page views by path and custom events by name.
+
+**Cloudflare Workers is currently the only supported deployment target.** Your instance runs in your own Cloudflare account and uses one Worker and one D1 database.
 
 ## Deploy to Cloudflare
+
+Before deploying your own instance, replace `hez-tracker.yehezgun.com` in [`cloudflare.config.ts`](cloudflare.config.ts) with a hostname in your Cloudflare account, or remove the `domains` setting if you don't want to attach a custom domain.
 
 1. Install dependencies and sign in to Cloudflare:
 
