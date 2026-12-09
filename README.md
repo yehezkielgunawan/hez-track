@@ -6,7 +6,7 @@ Hez Track is a self-hostable website analytics app. Run your own instance to reg
 
 ## Deploy to Cloudflare
 
-Before deploying your own instance, replace `hez-tracker.yehezgun.com` in [`cloudflare.config.ts`](cloudflare.config.ts) with a hostname in your Cloudflare account, or remove the `domains` setting if you don't want to attach a custom domain.
+To deploy with a custom domain, export `WORKER_HOSTNAME` with a hostname in your Cloudflare account, for example `export WORKER_HOSTNAME=analytics.example.com`. Leave it unset if you don't need a custom domain.
 
 1. Install dependencies and sign in to Cloudflare:
 
@@ -61,6 +61,8 @@ The **Checks** workflow runs tests, type checking, and a build on pull requests 
 2. Add these **environment variables**:
    - `CLOUDFLARE_ACCOUNT_ID`: your Cloudflare account ID.
    - `D1_DATABASE_ID`: the existing production D1 database ID. The workflow uses it for both migrations and the Worker binding.
+   - `WORKER_HOSTNAME` (optional): the production custom hostname, such as `hez-track.yehezgun.com`.
+   - `WORKER_LEGACY_HOSTNAME` (optional): a previous hostname to keep serving during a migration. Remove this variable and redeploy after existing tracker snippets have moved, then verify the old hostname is detached.
 3. Add these **environment secrets**:
    - `CLOUDFLARE_API_TOKEN`: an account-scoped token with permission to edit Workers scripts and D1.
    - `OWNER_USERNAME`: the Hez Track login name you chose.

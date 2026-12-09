@@ -37,6 +37,8 @@ jobs:
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           D1_DATABASE_ID: ${{ vars.D1_DATABASE_ID }}
+          WORKER_HOSTNAME: ${{ vars.WORKER_HOSTNAME }}
+          WORKER_LEGACY_HOSTNAME: ${{ vars.WORKER_LEGACY_HOSTNAME }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           OWNER_USERNAME: ${{ secrets.OWNER_USERNAME }}
           OWNER_PASSWORD_HASH: ${{ secrets.OWNER_PASSWORD_HASH }}
