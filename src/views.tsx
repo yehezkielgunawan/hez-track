@@ -57,6 +57,10 @@ function ErrorAlert({ message }: { message: string }) {
   return <div role="alert" class="alert alert-error alert-soft my-4 sm:alert-horizontal">{message}</div>
 }
 
+function QuickStartLink() {
+  return <a class="link link-primary" href="https://github.com/yehezkielgunawan/hez-track/blob/main/docs/quick-start.md">Quick start guide</a>
+}
+
 function Counts({ title, label, rows }: { title: string; label: string; rows: Count[] }) {
   return (
     <section class={panel}>
@@ -126,7 +130,7 @@ export function dashboardPage({ sites, selected, from, to, pageViews, events, tr
             </div>
             <details open={pageViews.length === 0 && events.length === 0} class={panel}>
               <summary class="cursor-pointer font-bold focus-visible:outline-2 focus-visible:outline-primary">Install tracker</summary>
-              <p class="my-3 text-base-content/75">Copy this snippet into the head of your site.</p>
+              <p class="my-3 text-base-content/75">Copy this snippet into the head of your site. See the <QuickStartLink /> for an example.</p>
               <label class={field}>Tracking snippet
                 <textarea class="textarea w-full resize-y bg-base-200" readonly rows={3}>{`<script defer src="${trackerUrl}" data-site="${selected.id}"></script>`}</textarea>
               </label>
@@ -135,6 +139,9 @@ export function dashboardPage({ sites, selected, from, to, pageViews, events, tr
         )}
         <details open={!selected || Boolean(error)} class={panel}>
           <summary class="cursor-pointer font-bold focus-visible:outline-2 focus-visible:outline-primary">Register a site</summary>
+          {!selected && (
+            <p class="mt-3 text-base-content/75">New to Hez Track? Follow the <QuickStartLink /> to record your first page view.</p>
+          )}
           <form method="post" action="/sites" class={controls}>
             <label class={field}>Name
               <input class="input w-full bg-base-200" name="name" placeholder="My website" maxlength={80} required />
