@@ -1,0 +1,80 @@
+# Hez Track
+
+Hez Track is a small website analytics app you run in your own Cloudflare account. It uses one Worker and one D1 database. An owner can register sites and see page views by path and custom events by name.
+
+## Deploy to Cloudflare
+
+1. Install dependencies and sign in to Cloudflare:
+
+   ```sh
+   pnpm install
+   pnpm exec cf auth login
+   ```
+
+2. Create a D1 database once and keep its ID. For a command-line deployment, export that ID and apply the migrations:
+
+   ```sh
+   pnpm exec cf d1 create --name hez-track
+   export D1_DATABASE_ID=YOUR_D1_DATABASE_ID
+   pnpm exec cf d1 migrations apply "$D1_DATABASE_ID"
+   ```
+
+3. Generate a strong random owner password with your password manager, and save it there. To generate the salted hash, run the following from Bash or Zsh and paste the password when prompted. The input is hidden.
+
+   ```sh
+   printf 'Owner password: '
+   IFS= read -rs owner_password
+   printf '\n'
+   printf '%s' "$owner_password" | node -e '
+     const { pbkdf2Sync, randomBytes } = require("node:crypto")
+     const salt = randomBytes(16)
+     const hash = pbkdf2Sync(require("node:fs").readFileSync(0), salt, 100000, 32, "sha256")
+     console.log(`${salt.toString("hex")}:${hash.toString("hex")}`)
+   '
+   unset owner_password
+   ```
+
+   Put your chosen username and the resulting hash in `.env`, which is ignored by Git. Use a hash here, never the password itself:
+
+   ```dotenv
+   OWNER_USERNAME=your-owner-username
+   OWNER_PASSWORD_HASH=paste-the-salt-and-hash-here
+   ```
+
+4. Deploy and open `/login` on the Worker URL:
+
+   ```sh
+    pnpm run deploy --no-provision --secrets-file .env
+   ```
+
+Keep the same D1 ID on future deployments. If you change the owner credentials and need to revoke all existing sessions immediately, delete the rows from `owner_sessions` in D1; otherwise sessions expire after seven days.
+
+## Track a website
+
+Sign in, register a site using its exact origin (for example, `https://example.com`), and copy the snippet shown in the dashboard into the site's `<head>`:
+
+```html
+<script defer src="https://YOUR-WORKER-HOST/tracker.js" data-site="YOUR-SITE-ID"></script>
+```
+
+Initial loads and pathname changes in single-page apps are tracked automatically. For a custom event, call `window.hezTrack?.track('signup')` after the script loads. Visit your site, trigger the event, then refresh the dashboard to see both counts. If the site sets a Content Security Policy, allow the Worker origin in `script-src` and `connect-src`.
+
+The tracker sends the pathname, and does not use visitor cookies or record IP addresses, query strings, or fragments. Avoid personal data in paths and event names. The collector is public: the site ID and browser origin check help route and filter data, but do not prevent a non-browser client from submitting fabricated events.
+
+## Local development
+
+Use Node 24 and pnpm 12.23.0 to match CI. Put local owner credentials in `.env`, export a D1 ID, and run:
+
+```sh
+export D1_DATABASE_ID=YOUR_D1_DATABASE_ID
+pnpm exec cf d1 migrations apply "$D1_DATABASE_ID" --local
+pnpm run dev
+```
+
+`--local` applies the schema only to the local database. To check the types, build, and inspect the login route:
+
+```sh
+pnpm run typecheck
+pnpm run build
+pnpm exec hono request /login
+```

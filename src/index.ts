@@ -1,0 +1,32 @@
+import { Hono } from 'hono'
+import auth from './auth'
+import collect from './collect'
+import dashboard from './dashboard'
+import sites from './sites'
+import stylesheet from './style.css?raw'
+import tracker from './tracker.js?raw'
+
+const app = new Hono<{ Bindings: Env }>()
+
+app.use(async (c, next) => {
+  c.header('X-Content-Type-Options', 'nosniff')
+  c.header('Referrer-Policy', 'same-origin')
+  c.header('Content-Security-Policy', "default-src 'none'; style-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
+  await next()
+})
+
+app.get('/', (c) => c.redirect('/dashboard', 302))
+app.get('/style.css', (c) => c.body(stylesheet, 200, {
+  'Content-Type': 'text/css; charset=utf-8',
+  'Cache-Control': 'public, max-age=300',
+}))
+app.get('/tracker.js', (c) => c.body(tracker, 200, {
+  'Content-Type': 'text/javascript; charset=utf-8',
+  'Cache-Control': 'public, max-age=300',
+}))
+app.route('/', auth)
+app.route('/', sites)
+app.route('/', collect)
+app.route('/', dashboard)
+
+export default app
