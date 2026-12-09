@@ -3,14 +3,23 @@ import { loadEnv } from 'vite'
 import * as entrypoint from './src/index.ts' with { type: 'cf-worker' }
 
 export default defineConfig(({ mode }) => {
-  const { D1_DATABASE_ID } = loadEnv(mode ?? 'production', '.', 'D1_DATABASE_ID')
+  const { D1_DATABASE_ID, WORKER_HOSTNAME, WORKER_LEGACY_HOSTNAME } = loadEnv(
+    mode ?? 'production', '.', ['D1_DATABASE_ID', 'WORKER_HOSTNAME', 'WORKER_LEGACY_HOSTNAME'],
+  )
+  const hostnames = [...new Set(
+    [WORKER_HOSTNAME, WORKER_LEGACY_HOSTNAME]
+      .map((hostname) => hostname?.trim().toLowerCase() ?? '')
+      .filter(Boolean),
+  )]
 
   return {
     worker: {
       name: 'hez-track',
       compatibilityDate: '2026-12-03',
       entrypoint,
-      domains: [{ hostname: 'hez-tracker.yehezgun.com', production: true, previews: false }],
+      ...(hostnames.length > 0 && {
+        domains: hostnames.map((hostname) => ({ hostname, production: true, previews: false })),
+      }),
       env: {
         DB: D1_DATABASE_ID ? bindings.d1({ id: D1_DATABASE_ID }) : bindings.d1(),
         OWNER_USERNAME: bindings.secret(),
