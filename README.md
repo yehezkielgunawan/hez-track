@@ -49,6 +49,22 @@ Hez Track is a small website analytics app you run in your own Cloudflare accoun
 
 Keep the same D1 ID on future deployments. If you change the owner credentials and need to revoke all existing sessions immediately, delete the rows from `owner_sessions` in D1; otherwise sessions expire after seven days.
 
+### Deploy from GitHub Actions
+
+The **Checks** workflow runs tests, type checking, and a build on pull requests without Cloudflare credentials. To enable the manual production release:
+
+1. In GitHub, create a `production` environment and allow deployments from the default branch only.
+2. Add these **environment variables**:
+   - `CLOUDFLARE_ACCOUNT_ID`: your Cloudflare account ID.
+   - `D1_DATABASE_ID`: the existing production D1 database ID. The workflow uses it for both migrations and the Worker binding.
+3. Add these **environment secrets**:
+   - `CLOUDFLARE_API_TOKEN`: an account-scoped token with permission to edit Workers scripts and D1.
+   - `OWNER_USERNAME`: the Hez Track login name you chose.
+   - `OWNER_PASSWORD_HASH`: the salted hash generated above, not your password.
+4. On the default branch, open **Actions → Deploy to Cloudflare → Run workflow**. The release reruns the checks, applies pending D1 migrations, and then deploys the Worker.
+
+A migration failure stops the release. If deployment fails after a migration succeeds, the previous Worker can still be serving traffic against the migrated database. Keep production migrations compatible with that Worker.
+
 ## Track a website
 
 Sign in, register a site using its exact origin (for example, `https://example.com`), and copy the snippet shown in the dashboard into the site's `<head>`:
@@ -71,7 +87,7 @@ pnpm exec cf d1 migrations apply "$D1_DATABASE_ID" --local
 pnpm run dev
 ```
 
-`--local` applies the schema only to the local database. To run the test suite, check types, build, and inspect the login route:
+`--local` applies the schema only to the local database. To run the same checks as CI and inspect the login route:
 
 ```sh
 pnpm test
