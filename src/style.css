@@ -1,43 +1,47 @@
-:root {
-  color-scheme: light;
-  font: 16px/1.5 Georgia, serif;
-  color: #202722;
-  background: #f7f5ed;
-  --accent: #24563c;
-  --border: #c8cabe;
-  --muted: #575f54;
+@import "tailwindcss" source(".");
+
+@plugin "daisyui" {
+  themes: false;
+  logs: false;
 }
 
-* { box-sizing: border-box; }
-body { margin: 0; }
-main { margin-inline: auto; padding: 2rem 1.25rem 4rem; }
-.login { max-width: 26rem; margin-top: 9vh; }
-.dashboard { max-width: 70rem; }
-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-h1 { font-size: clamp(2.15rem, 6vw, 4rem); font-weight: normal; line-height: 1.05; margin: 1rem 0 .5rem; overflow-wrap: anywhere; }
-h2 { font-size: 1.35rem; margin: 0 0 .75rem; }
-.eyebrow, label, button, th, td { font-family: ui-monospace, monospace; }
-.eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: .8rem; color: var(--accent); }
-.muted { color: var(--muted); overflow-wrap: anywhere; }
-.error { border-inline-start: 3px solid #993f27; padding-inline-start: .8rem; color: #823723; }
-.stack { display: grid; gap: 1rem; margin-top: 1.5rem; }
-.controls { display: flex; flex-wrap: wrap; gap: .85rem; align-items: end; margin-block: 1rem; }
-.controls label { min-width: 0; max-width: 100%; }
-label { display: grid; gap: .3rem; font-size: .8rem; }
-input, select, textarea, button { font: inherit; border: 1px solid var(--border); border-radius: .2rem; }
-input, select, textarea { width: 100%; min-height: 2.6rem; padding: .45rem .65rem; background: #fffdf7; color: inherit; font-size: .95rem; }
-textarea { resize: vertical; }
-button { padding: .55rem .9rem; min-height: 2.6rem; font-size: .85rem; cursor: pointer; background: var(--accent); color: white; }
-button:hover { background: #163c29; }
-.secondary { color: var(--accent); background: transparent; }
-.secondary:hover { background: #e8ede1; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.reports { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1rem; }
-.panel { border-top: 1px solid var(--border); padding-block: 1rem; min-width: 0; }
-details.panel { margin-top: .65rem; }
-summary { cursor: pointer; font-weight: bold; }
-table { border-collapse: collapse; width: 100%; text-align: left; }
-th, td { padding: .45rem .2rem; font-size: .85rem; overflow-wrap: anywhere; }
-tbody tr { border-top: 1px solid var(--border); }
-tbody th { font-weight: normal; }
-th:last-child, td:last-child { text-align: right; }
+@plugin "daisyui/theme" {
+  name: "hez-track";
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+
+  --color-base-100: #f7f5ed;
+  --color-base-200: #fffdf7;
+  --color-base-300: #c8cabe;
+  --color-base-content: #202722;
+  --color-primary: #24563c;
+  --color-primary-content: #ffffff;
+  --color-secondary: #e8ede1;
+  --color-secondary-content: #163c29;
+  --color-accent: #c6d8c2;
+  --color-accent-content: #163c29;
+  --color-neutral: #303b30;
+  --color-neutral-content: #f7f5ed;
+  --color-info: #d9e9ed;
+  --color-info-content: #24424a;
+  --color-success: #d8e8d2;
+  --color-success-content: #24563c;
+  --color-warning: #f3e4b8;
+  --color-warning-content: #503c1b;
+  --color-error: #993f27;
+  --color-error-content: #fffdf7;
+
+  --radius-selector: 0.25rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.5rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@theme {
+  --font-serif: Georgia, serif;
+}

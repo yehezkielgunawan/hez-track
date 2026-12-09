@@ -3,7 +3,7 @@ import auth from './auth'
 import collect from './collect'
 import dashboard from './dashboard'
 import sites from './sites'
-import stylesheet from './style.css?raw'
+import stylesheet from './style.css?inline'
 import tracker from './tracker.js?raw'
 
 const app = new Hono<{ Bindings: Env }>()
