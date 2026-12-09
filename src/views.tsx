@@ -15,6 +15,7 @@ function Layout({ title, children }: PropsWithChildren<{ title: string }>) {
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>{title} · Hez Track</title>
+        <link rel="icon" href="/logo.svg" type="image/svg+xml" />
         <link rel="stylesheet" href="/style.css" />
       </head>
       <body class="font-serif">{children}</body>
@@ -22,11 +23,20 @@ function Layout({ title, children }: PropsWithChildren<{ title: string }>) {
   )
 }
 
+function Brand({ section }: { section: string }) {
+  return (
+    <p class={`${eyebrow} flex items-center gap-2`}>
+      <img src="/logo.svg" alt="" width={24} height={24} class="shrink-0" />
+      Hez Track / {section}
+    </p>
+  )
+}
+
 export function loginPage(error?: string) {
   return (
     <Layout title="Sign in">
       <main class="mx-auto mt-[9vh] max-w-[26rem] px-5 pt-8 pb-16">
-        <p class={eyebrow}>Hez Track / Owner access</p>
+        <Brand section="Owner access" />
         <h1 class={pageHeading}>Sign in</h1>
         {error && <ErrorAlert message={error} />}
         <form method="post" action="/login" class="mt-6 grid gap-4">
@@ -86,7 +96,7 @@ export function dashboardPage({ sites, selected, from, to, pageViews, events, tr
     <Layout title="Analytics">
       <main class="mx-auto max-w-[70rem] px-5 pt-8 pb-16">
         <header class="flex items-center justify-between gap-4">
-          <p class={eyebrow}>Hez Track / Analytics</p>
+          <Brand section="Analytics" />
           <form method="post" action="/logout">
             <button class="btn btn-outline btn-sm font-mono" type="submit">Sign out</button>
           </form>
