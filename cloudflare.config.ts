@@ -3,8 +3,8 @@ import { loadEnv } from 'vite'
 import * as entrypoint from './src/index.ts' with { type: 'cf-worker' }
 
 export default defineConfig(({ mode }) => {
-  const { D1_DATABASE_ID, WORKER_HOSTNAME, WORKER_LEGACY_HOSTNAME } = loadEnv(
-    mode ?? 'production', '.', ['D1_DATABASE_ID', 'WORKER_HOSTNAME', 'WORKER_LEGACY_HOSTNAME'],
+  const { D1_DATABASE_ID, WORKER_HOSTNAME, WORKER_LEGACY_HOSTNAME, PUBLIC_SITE_ENABLED } = loadEnv(
+    mode ?? 'production', '.', ['D1_DATABASE_ID', 'WORKER_HOSTNAME', 'WORKER_LEGACY_HOSTNAME', 'PUBLIC_SITE_ENABLED'],
   )
   const hostnames = [...new Set(
     [WORKER_HOSTNAME, WORKER_LEGACY_HOSTNAME]
@@ -21,6 +21,7 @@ export default defineConfig(({ mode }) => {
         domains: hostnames.map((hostname) => ({ hostname, production: true, previews: false })),
       }),
       env: {
+        PUBLIC_SITE_ENABLED: bindings.text(PUBLIC_SITE_ENABLED === 'true' ? 'true' : 'false'),
         DB: D1_DATABASE_ID ? bindings.d1({ id: D1_DATABASE_ID }) : bindings.d1(),
         OWNER_USERNAME: bindings.secret(),
         OWNER_PASSWORD_HASH: bindings.secret(),

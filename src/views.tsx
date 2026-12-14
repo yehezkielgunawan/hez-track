@@ -8,7 +8,7 @@ const field = 'grid min-w-0 gap-1 font-mono text-xs'
 const controls = 'my-4 grid gap-3 sm:flex sm:flex-wrap sm:items-end'
 const panel = 'min-w-0 border-t border-base-300 py-4'
 
-function Layout({ title, children }: PropsWithChildren<{ title: string }>) {
+export function Layout({ title, children }: PropsWithChildren<{ title: string }>) {
   return (
     <html lang="en" data-theme="hez-track">
       <head>
@@ -57,10 +57,6 @@ function ErrorAlert({ message }: { message: string }) {
   return <div role="alert" class="alert alert-error alert-soft my-4 sm:alert-horizontal">{message}</div>
 }
 
-function QuickStartLink() {
-  return <a class="link link-primary" href="https://github.com/yehezkielgunawan/hez-track/blob/main/docs/quick-start.md">Quick start guide</a>
-}
-
 function Counts({ title, label, rows }: { title: string; label: string; rows: Count[] }) {
   return (
     <section class={panel}>
@@ -85,6 +81,7 @@ function Counts({ title, label, rows }: { title: string; label: string; rows: Co
 }
 
 type DashboardProps = {
+  publicSiteEnabled: boolean
   sites: Site[]
   selected?: Site
   from: string
@@ -95,7 +92,9 @@ type DashboardProps = {
   error?: string
 }
 
-export function dashboardPage({ sites, selected, from, to, pageViews, events, trackerUrl, error }: DashboardProps) {
+export function dashboardPage({ sites, selected, from, to, pageViews, events, trackerUrl, error, publicSiteEnabled }: DashboardProps) {
+  const guide = publicSiteEnabled ? '/docs/quick-start' : 'https://github.com/yehezkielgunawan/hez-track/blob/main/docs/quick-start.md'
+  const quickStart = <a class="link link-primary" href={guide}>Quick start guide</a>
   return (
     <Layout title="Analytics">
       <main class="mx-auto max-w-[70rem] px-5 pt-8 pb-16">
@@ -130,7 +129,7 @@ export function dashboardPage({ sites, selected, from, to, pageViews, events, tr
             </div>
             <details open={pageViews.length === 0 && events.length === 0} class={panel}>
               <summary class="cursor-pointer font-bold focus-visible:outline-2 focus-visible:outline-primary">Install tracker</summary>
-              <p class="my-3 text-base-content/75">Copy this snippet into the head of your site. See the <QuickStartLink /> for an example.</p>
+              <p class="my-3 text-base-content/75">Copy this snippet into the head of your site. See the {quickStart} for an example.</p>
               <label class={field}>Tracking snippet
                 <textarea class="textarea w-full resize-y bg-base-200" readonly rows={3}>{`<script defer src="${trackerUrl}" data-site="${selected.id}"></script>`}</textarea>
               </label>
@@ -140,7 +139,7 @@ export function dashboardPage({ sites, selected, from, to, pageViews, events, tr
         <details open={!selected || Boolean(error)} class={panel}>
           <summary class="cursor-pointer font-bold focus-visible:outline-2 focus-visible:outline-primary">Register a site</summary>
           {!selected && (
-            <p class="mt-3 text-base-content/75">New to Hez Track? Follow the <QuickStartLink /> to record your first page view.</p>
+            <p class="mt-3 text-base-content/75">New to Hez Track? Follow the {quickStart} to record your first page view.</p>
           )}
           <form method="post" action="/sites" class={controls}>
             <label class={field}>Name

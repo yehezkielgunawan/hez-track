@@ -6,6 +6,12 @@ Hez Track is a self-hostable website analytics app. Run your own instance to reg
 
 Already running Hez Track? Follow the [Quick start guide](docs/quick-start.md) to record your first page view.
 
+## Optional public website
+
+By default, `/` redirects to `/dashboard` and `/docs` and its subpages return 404. To serve the landing page and guides from the same Worker, run `export PUBLIC_SITE_ENABLED=true` before starting local development or deploying. Only the exact value `true` enables the site. Restart locally or redeploy after changing it.
+
+The public pages show example screenshots. Your dashboard still requires sign-in. Its Quick Start link opens `/docs/quick-start` when enabled and the GitHub guide otherwise.
+
 ## Deploy to Cloudflare
 
 To deploy with a custom domain, export `WORKER_HOSTNAME` with a hostname in your Cloudflare account, for example `export WORKER_HOSTNAME=analytics.example.com`. Leave it unset if you don't need a custom domain.
@@ -64,6 +70,7 @@ The **Checks** workflow runs tests, type checking, and a build on pull requests 
    - `CLOUDFLARE_ACCOUNT_ID`: your Cloudflare account ID.
    - `D1_DATABASE_ID`: the existing production D1 database ID. The workflow uses it for both migrations and the Worker binding.
    - `WORKER_HOSTNAME` (optional): the production custom hostname, such as `hez-track.yehezgun.com`.
+   - `PUBLIC_SITE_ENABLED` (optional): set to `true` to publish the landing page and documentation.
    - `WORKER_LEGACY_HOSTNAME` (optional): a previous hostname to keep serving during a migration. Remove this variable and redeploy after existing tracker snippets have moved, then verify the old hostname is detached.
 3. Add these **environment secrets**:
    - `CLOUDFLARE_API_TOKEN`: an account-scoped token with permission to edit Workers scripts and D1.
