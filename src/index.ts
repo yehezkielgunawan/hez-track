@@ -3,6 +3,7 @@ import auth from './auth'
 import collect from './collect'
 import dashboard from './dashboard'
 import logo from './logo.svg?raw'
+import publicSite from './public-site'
 import sites from './sites'
 import stylesheet from './style.css?inline'
 import tracker from './tracker.js?raw'
@@ -16,7 +17,7 @@ app.use(async (c, next) => {
   await next()
 })
 
-app.get('/', (c) => c.redirect('/dashboard', 302))
+app.route('/', publicSite)
 app.get('/logo.svg', (c) => c.body(logo, 200, {
   'Content-Type': 'image/svg+xml; charset=utf-8',
   'Cache-Control': 'public, max-age=300',

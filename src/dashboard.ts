@@ -41,6 +41,7 @@ dashboard.get('/dashboard', requireOwner, async (c) => {
 
   return c.html(dashboardPage({
     sites, selected, from, to, pageViews, events, error,
+    publicSiteEnabled: c.env.PUBLIC_SITE_ENABLED === 'true',
     trackerUrl: new URL('/tracker.js', c.req.url).href,
   }), range ? 200 : 400)
 })
