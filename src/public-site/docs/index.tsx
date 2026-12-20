@@ -36,7 +36,7 @@ function Deployment() {
   return (
     <>
       <p>Hez Track uses one Worker and one D1 database in your Cloudflare account.
-        Clone the <a class={link} href={repository}>repository</a> and open it with Node 24 and pnpm 12.23.0 installed.</p>
+        Clone the <a class={link} href={repository}>repository</a> and open it with Node.js 26 LTS and pnpm 12.23.0 installed.</p>
       <h2 class={heading}>1. Create the database</h2>
       <pre class={code}><code>{`pnpm install
 pnpm exec cf auth login
