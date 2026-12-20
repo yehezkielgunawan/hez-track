@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
 import { requireOwner } from './auth'
-import { day, parseUtcDateRange } from './date-range'
+import { resolveDashboardRange } from './date-range'
 import type { Site } from './sites'
 import { dashboardPage } from './views'
 
@@ -15,10 +15,8 @@ dashboard.get('/dashboard', requireOwner, async (c) => {
   const selected = selectedId === undefined ? sites[0] : sites.find((site) => site.id === selectedId)
   if (selectedId !== undefined && !selected) return c.text('Site not found.', 404)
 
-  const now = Date.now()
-  const from = c.req.query('from') ?? new Date(now - 6 * day).toISOString().slice(0, 10)
-  const to = c.req.query('to') ?? new Date(now).toISOString().slice(0, 10)
-  const range = parseUtcDateRange(from, to)
+  const filter = resolveDashboardRange(c.req.query(), Date.now())
+  const range = filter.bounds
   let error: string | undefined
   if (!range) error = 'Enter a valid date range.'
   else if (c.req.query('error') === 'duplicate-site') error = 'That origin is already registered.'
@@ -40,7 +38,7 @@ dashboard.get('/dashboard', requireOwner, async (c) => {
   }
 
   return c.html(dashboardPage({
-    sites, selected, from, to, pageViews, events, error,
+    sites, selected, filter, pageViews, events, error,
     publicSiteEnabled: c.env.PUBLIC_SITE_ENABLED === 'true',
     trackerUrl: new URL('/tracker.js', c.req.url).href,
   }), range ? 200 : 400)
