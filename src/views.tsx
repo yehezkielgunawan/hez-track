@@ -8,6 +8,14 @@ const field = 'grid min-w-0 gap-1 font-mono text-xs'
 const controls = 'my-4 grid gap-3 sm:flex sm:flex-wrap sm:items-end'
 const panel = 'min-w-0 border-t border-base-300 py-4'
 
+const description = 'Self-hostable website analytics powered by Cloudflare Workers.'
+const socialImage = `https://og-image-rev.yehezgun.com/og?${new URLSearchParams({
+  title: 'Hez Track',
+  description,
+  siteName: 'Hez Track',
+})}`
+const socialImageAlt = `Hez Track: ${description}`
+
 export function Layout({ title, children }: PropsWithChildren<{ title: string }>) {
   return (
     <html lang="en" data-theme="hez-track">
@@ -15,6 +23,16 @@ export function Layout({ title, children }: PropsWithChildren<{ title: string }>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>{title} · Hez Track</title>
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content="Hez Track" />
+        <meta property="og:description" content={description} />
+        <meta property="og:image" content={socialImage} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={socialImageAlt} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:image" content={socialImage} />
+        <meta name="twitter:image:alt" content={socialImageAlt} />
         <link rel="icon" href="/logo.svg" type="image/svg+xml" />
         <link rel="stylesheet" href="/style.css" />
       </head>

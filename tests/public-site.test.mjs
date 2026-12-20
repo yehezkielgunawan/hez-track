@@ -25,6 +25,17 @@ test('only an explicit true enables the public site', async () => {
   }
 })
 
+test('public pages and sign-in share one Hez Track social image', async () => {
+  const image = 'https://og-image-rev.yehezgun.com/og?title=Hez+Track&amp;description=Self-hostable+website+analytics+powered+by+Cloudflare+Workers.&amp;siteName=Hez+Track'
+  for (const path of ['/', '/docs', '/login']) {
+    const response = await app.request(path, {}, enabled)
+    const head = (await response.text()).split('</head>')[0]
+    assert.ok(head.includes(`property="og:image" content="${image}"`), path)
+    assert.ok(head.includes(`name="twitter:image" content="${image}"`), path)
+    assert.match(head, /name="twitter:card" content="summary_large_image"/)
+  }
+})
+
 test('landing page links to setup and shows the sample dashboard', async () => {
   const response = await app.request('/', {}, enabled)
   assert.equal(response.status, 200)
