@@ -1,5 +1,6 @@
 import type { PropsWithChildren } from 'hono/jsx'
 import type { Count } from './dashboard'
+import { presets, type resolveDashboardRange } from './date-range'
 import type { Site } from './sites'
 
 const pageHeading = 'mt-4 mb-2 wrap-anywhere text-[clamp(2.15rem,6vw,4rem)] leading-[1.05]'
@@ -102,15 +103,67 @@ type DashboardProps = {
   publicSiteEnabled: boolean
   sites: Site[]
   selected?: Site
-  from: string
-  to: string
+  filter: ReturnType<typeof resolveDashboardRange>
   pageViews: Count[]
   events: Count[]
   trackerUrl: string
   error?: string
 }
 
-export function dashboardPage({ sites, selected, from, to, pageViews, events, trackerUrl, error, publicSiteEnabled }: DashboardProps) {
+const utcTime = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric',
+  hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+})
+
+function DashboardFilters({ sites, selected, filter }: Pick<DashboardProps, 'sites' | 'filter'> & { selected: Site }) {
+  const { preset, from, to, bounds } = filter
+  return (
+    <div class="my-5 flex flex-col items-start gap-4 font-mono text-xs lg:flex-row">
+      <form method="get" action="/dashboard" class="flex w-full items-end gap-2 sm:w-auto" aria-label="Select site">
+        <label class={`${field} flex-1`}>Site
+          <select name="site" class="select w-full bg-base-200 sm:w-48">
+            {sites.map((site) => <option value={site.id} selected={site.id === selected.id}>{site.name}</option>)}
+          </select>
+        </label>
+        {preset ? <input type="hidden" name="range" value={preset} /> : (
+          <>
+            <input type="hidden" name="from" value={from} />
+            <input type="hidden" name="to" value={to} />
+          </>
+        )}
+        {sites.length > 1 && <button class="btn" type="submit">Switch</button>}
+      </form>
+      <section class="w-full min-w-0 lg:flex-1" aria-label="Time range">
+        <h2 class="mb-1">Time range</h2>
+        <div class="flex flex-wrap items-start gap-2">
+          {presets.map(({ value, label }) => (
+            <a class={`btn ${preset === value ? 'btn-primary' : 'bg-base-200'}`}
+              href={`/dashboard?${new URLSearchParams({ site: selected.id, range: value })}`}
+              aria-current={preset === value ? 'true' : undefined}>{label}</a>
+          ))}
+          <details class="contents open:[&::details-content]:basis-full" open={!preset}>
+            <summary class={`btn ${preset ? 'bg-base-200' : 'btn-primary'}`}>Custom</summary>
+            <form method="get" action="/dashboard" class="flex flex-wrap items-end gap-3" aria-label="Custom date range">
+              <input type="hidden" name="site" value={selected.id} />
+              <label class={field}>From (UTC)
+                <input class="input w-full bg-base-200 sm:w-auto" type="date" name="from" value={from} required />
+              </label>
+              <label class={field}>Through (UTC)
+                <input class="input w-full bg-base-200 sm:w-auto" type="date" name="to" value={to} required />
+              </label>
+              <button class="btn btn-primary" type="submit">Apply</button>
+            </form>
+          </details>
+        </div>
+        {bounds && <p class="mt-2 text-base-content/75">
+          {preset ? `${utcTime.format(bounds.start)} – ${utcTime.format(bounds.endExclusive)} UTC` : `${from} through ${to} UTC`}
+        </p>}
+      </section>
+    </div>
+  )
+}
+
+export function dashboardPage({ sites, selected, filter, pageViews, events, trackerUrl, error, publicSiteEnabled }: DashboardProps) {
   const guide = publicSiteEnabled ? '/docs/quick-start' : 'https://github.com/yehezkielgunawan/hez-track/blob/main/docs/quick-start.md'
   const quickStart = <a class="link link-primary" href={guide}>Quick start guide</a>
   return (
@@ -127,20 +180,7 @@ export function dashboardPage({ sites, selected, from, to, pageViews, events, tr
         {error && <ErrorAlert message={error} />}
         {selected && (
           <>
-            <form method="get" action="/dashboard" class={controls} aria-label="Filter analytics">
-              <label class={field}>Site
-                <select name="site" class="select w-full bg-base-200 sm:w-56">
-                  {sites.map((site) => <option value={site.id} selected={site.id === selected.id}>{site.name}</option>)}
-                </select>
-              </label>
-              <label class={field}>From (UTC)
-                <input class="input w-full bg-base-200 sm:w-auto" type="date" name="from" value={from} required />
-              </label>
-              <label class={field}>Through (UTC)
-                <input class="input w-full bg-base-200 sm:w-auto" type="date" name="to" value={to} required />
-              </label>
-              <button class="btn btn-primary font-mono" type="submit">Apply</button>
-            </form>
+            <DashboardFilters sites={sites} selected={selected} filter={filter} />
             <div class="grid gap-4 md:grid-cols-2">
               <Counts title="Page views" label="Path" rows={pageViews} />
               <Counts title="Events" label="Name" rows={events} />

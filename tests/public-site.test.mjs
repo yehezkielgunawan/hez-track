@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { after, test } from 'node:test'
 import { createServer } from 'vite'
+import { resolveDashboardRange } from '../src/date-range.ts'
 
 // Load JSX and inline assets without starting a listener or using local credentials.
 const vite = await createServer({
@@ -82,10 +83,36 @@ test('both dashboard states use local help only when enabled', async () => {
     for (const publicSiteEnabled of [false, true]) {
       const html = dashboardPage({
         sites: selected ? [site] : [], selected, publicSiteEnabled,
-        pageViews: [], events: [], from: '2026-01-01', to: '2026-01-01', trackerUrl: '/tracker.js',
+        pageViews: [], events: [], filter: resolveDashboardRange({}, Date.now()), trackerUrl: '/tracker.js',
       }).toString()
       const href = publicSiteEnabled ? '/docs/quick-start' : 'https://github.com/yehezkielgunawan/hez-track/blob/main/docs/quick-start.md'
       assert.ok(html.includes(`href="${href}"`), href)
     }
   }
+})
+
+test('dashboard presets preserve the site and show the active UTC window', async () => {
+  const { dashboardPage } = await vite.ssrLoadModule('/src/views.tsx')
+  const selected = { id: 'shop', name: 'Shop', origin: 'https://shop.example' }
+  const render = (query) => dashboardPage({
+    sites: [selected, { ...selected, id: 'other' }], selected, pageViews: [], events: [],
+    trackerUrl: '/tracker.js', filter: resolveDashboardRange(query, Date.UTC(2026, 11, 20, 15)),
+  }).toString()
+
+  const html = render({ range: '24h' })
+  for (const range of ['24h', '3d', '7d', '14d', '30d', '90d']) {
+    assert.ok(html.includes(`href="/dashboard?site=shop&amp;range=${range}"`), range)
+  }
+  assert.match(html, /aria-current="true"[^>]*>24 hours</)
+  assert.match(html, /Dec 19, 2026, 15:00 – Dec 20, 2026, 15:00 UTC/)
+  assert.match(html, /name="range" value="24h"/)
+  const openCustom = /<details[^>]* open=""[^>]*><summary[^>]*>Custom/
+  assert.doesNotMatch(html, openCustom)
+  assert.match(render({}), /aria-current="true"[^>]*>7 days</)
+
+  const custom = render({ from: '2026-12-01', to: '2026-12-09' })
+  assert.match(custom, openCustom)
+  assert.match(custom, /name="from" value="2026-12-01"/)
+  assert.match(custom, /name="to" value="2026-12-09"/)
+  assert.doesNotMatch(custom, /name="range"/)
 })
