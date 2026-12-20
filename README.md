@@ -94,7 +94,7 @@ The tracker sends the pathname, and does not use visitor cookies or record IP ad
 
 ## Local development
 
-Use Node 24 and pnpm 12.23.0 to match CI. Put local owner credentials in `.env`, export a D1 ID, and run:
+Use Node.js 26 LTS and pnpm 12.23.0 to match CI. If you use nvm, run `nvm install` from the repository root to use the version in `.nvmrc`. Put local owner credentials in `.env`, export a D1 ID, and run:
 
 ```sh
 export D1_DATABASE_ID=YOUR_D1_DATABASE_ID
