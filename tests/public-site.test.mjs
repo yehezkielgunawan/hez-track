@@ -14,7 +14,8 @@ const vite = await createServer({
 after(() => vite.close())
 const { default: app } = await vite.ssrLoadModule('/src/index.ts')
 const enabled = { PUBLIC_SITE_ENABLED: 'true' }
-const guides = ['/docs/deployment', '/docs/quick-start', '/docs/events', '/docs/troubleshooting']
+const analyticsGuides = ['/docs/dashboard', '/docs/traffic-sources', '/docs/privacy']
+const guides = ['/docs/deployment', '/docs/quick-start', '/docs/events', '/docs/troubleshooting', ...analyticsGuides]
 
 test('collection persists sanitized arrivals without reclassifying existing or legacy data', async (context) => {
   const { database, DB } = testDatabase(context)
@@ -119,6 +120,7 @@ test('landing page links to setup and shows the sample dashboard', async () => {
   const html = await response.text()
   assert.match(html, /href="\/docs\/deployment"/)
   assert.match(html, /src="\/docs\/screenshots\/first-page-view.png"/)
+  assert.match(html, /where visitors come from/)
 })
 
 test('the guide index leads to working pages and local PNG screenshots', async () => {
@@ -131,7 +133,15 @@ test('the guide index leads to working pages and local PNG screenshots', async (
     assert.equal(page.status, 200, path)
     const body = await page.text()
     assert.match(body, /<h1/)
+    if (path === '/docs/deployment') {
+      assert.match(body, /Upgrade an existing instance/)
+      assert.match(body, /pnpm exec cf d1 migrations apply/)
+    }
+    if (path === '/docs/troubleshooting') {
+      assert.match(body, /href="\/docs\/traffic-sources"/)
+    }
     if (path !== '/docs/quick-start') continue
+    for (const guide of analyticsGuides) assert.ok(body.includes(`href="${guide}"`), guide)
     for (const name of ['register-site', 'install-tracker', 'first-page-view']) {
       const src = `/docs/screenshots/${name}.png`
       assert.ok(body.includes(`src="${src}"`), src)
