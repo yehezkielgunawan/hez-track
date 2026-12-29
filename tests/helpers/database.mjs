@@ -12,7 +12,7 @@ export function testDatabase(context) {
     const statement = database.prepare(sql)
     const bind = (...args) => ({
       first: async () => statement.get(...args) ?? null,
-      all: async () => ({ results: statement.all(...args) }),
+      all: async () => ({ results: statement.all(...args).map((row) => ({ ...row })) }),
       run: async () => statement.run(...args),
     })
     return { ...bind(), bind }
