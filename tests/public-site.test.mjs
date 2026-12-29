@@ -104,7 +104,11 @@ test('only an explicit true enables the public site', async () => {
 })
 
 test('public pages and sign-in share one Hez Track social image', async () => {
-  const image = 'https://og-image-rev.yehezgun.com/og?title=Hez+Track&amp;description=Self-hostable+website+analytics+powered+by+Cloudflare+Workers.&amp;siteName=Hez+Track'
+  const image = 'https://hez-track.yehezgun.com/og.png'
+  const response = await app.request('/og.png', {}, enabled)
+  assert.equal(response.headers.get('content-type'), 'image/png')
+  const png = new DataView(await response.arrayBuffer())
+  assert.deepEqual([png.getUint32(16), png.getUint32(20)], [1200, 630])
   for (const path of ['/', '/docs', '/login']) {
     const response = await app.request(path, {}, enabled)
     const head = (await response.text()).split('</head>')[0]
