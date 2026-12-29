@@ -5,7 +5,9 @@ import { resolveDashboardRange } from './date-range'
 import type { Site } from './sites'
 import { dashboardPage } from './views'
 
-const dashboard = new Hono<{ Bindings: Env }>()
+import type { AppEnv } from './environment'
+
+const dashboard = new Hono<AppEnv>()
 
 dashboard.get('/dashboard', requireOwner, async (c) => {
   const db = c.env.DB
@@ -27,7 +29,7 @@ dashboard.get('/dashboard', requireOwner, async (c) => {
   return c.html(dashboardPage({
     sites, selected, filter, analytics, metric, error,
     publicSiteEnabled: c.env.PUBLIC_SITE_ENABLED === 'true',
-    trackerUrl: new URL('/tracker.js', c.req.url).href,
+    trackerUrl: new URL('/tracker.js', c.env.publicOrigin ?? c.req.url).href,
   }), range ? 200 : 400)
 })
 

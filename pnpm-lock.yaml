@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@hono/node-server':
+        specifier: ^2.2.0
+        version: 2.2.0(hono@5.0.0)
       hono:
         specifier: ^5.0.0
         version: 5.0.0
@@ -266,6 +269,12 @@ packages:
     resolution: {integrity: sha512-jmUhgD2PY5xQVhwd/EA9evfT51VmNX/PBpkNXtd4Z7bH/H4jsA6O3QPna2wOwgDyDH6sPz2qHrX8ozo07IIh6A==}
     engines: {node: '>=22.15.0'}
     hasBin: true
+
+  '@hono/node-server@2.2.0':
+    resolution: {integrity: sha512-eRiJ2DMgLE5RPSUmU/MApJpXf5TqK3RnGdqXldPExzX/90FdXN4o92r4TDSXowMSEJ6HSNJB6XfBiuiGsqdP4g==}
+    engines: {node: '>=22.12.0'}
+    peerDependencies:
+      hono: ^4 || ^5.0.0-0
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -1302,6 +1311,10 @@ snapshots:
       hono: 5.0.0
     transitivePeerDependencies:
       - '@types/node'
+
+  '@hono/node-server@2.2.0(hono@5.0.0)':
+    dependencies:
+      hono: 5.0.0
 
   '@img/colour@1.1.0': {}
 

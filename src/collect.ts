@@ -2,7 +2,9 @@ import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import { parseTrackingPayload } from './tracking-payload'
 
-const collect = new Hono<{ Bindings: Env }>()
+import type { AppEnv } from './environment'
+
+const collect = new Hono<AppEnv>()
 
 collect.post('/api/collect', bodyLimit({ maxSize: 8192 }), async (c) => {
   const contentType = c.req.header('Content-Type')?.split(';')[0]

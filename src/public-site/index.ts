@@ -6,7 +6,9 @@ import register from '../../docs/images/register-site.png?inline'
 import { docsPage, guides } from './docs'
 import { landingPage } from './landing'
 
-const publicSite = new Hono<{ Bindings: Env }>()
+import type { AppEnv } from '../environment'
+
+const publicSite = new Hono<AppEnv>()
 
 publicSite.get('/', (c) => c.env.PUBLIC_SITE_ENABLED === 'true'
   ? c.html(landingPage())

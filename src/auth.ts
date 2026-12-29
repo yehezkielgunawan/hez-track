@@ -4,13 +4,13 @@ import { bodyLimit } from 'hono/body-limit'
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 import { loginPage } from './views'
 
-type AppEnv = { Bindings: Env }
+import { passwordHashPattern, type AppEnv } from './environment'
 const sessionCookie = 'hez_session'
 const sessionSeconds = 60 * 60 * 24 * 7
 const encoder = new TextEncoder()
 
 function cookieOptions(c: Context<AppEnv>) {
-  const url = new URL(c.req.url)
+  const url = new URL(c.env.publicOrigin ?? c.req.url)
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)
   return { path: '/', httpOnly: true, sameSite: 'Lax', secure: url.protocol === 'https:' || !local } as const
 }
@@ -41,7 +41,7 @@ export const requireOwner: MiddlewareHandler<AppEnv> = async (c, next) => {
 }
 
 export const sameOriginForm: MiddlewareHandler<AppEnv> = async (c, next) => {
-  if (c.req.header('Origin') !== new URL(c.req.url).origin) return c.text('Invalid form origin.', 403)
+  if (c.req.header('Origin') !== (c.env.publicOrigin ?? new URL(c.req.url).origin)) return c.text('Invalid form origin.', 403)
   if (c.req.header('Content-Type')?.split(';')[0] !== 'application/x-www-form-urlencoded') {
     return c.text('Unsupported form encoding.', 415)
   }
@@ -60,7 +60,7 @@ auth.post('/login', sameOriginForm, bodyLimit({ maxSize: 4096 }), async (c) => {
   c.header('Cache-Control', 'no-store')
   const stored = c.env.OWNER_PASSWORD_HASH
   const expectedUsername = c.env.OWNER_USERNAME
-  if (!expectedUsername || !/^[0-9a-f]{32}:[0-9a-f]{64}$/.test(stored ?? '')) {
+  if (!expectedUsername || !passwordHashPattern.test(stored ?? '')) {
     return c.html(loginPage('Owner credentials have not been configured.'), 503)
   }
   const form = new URLSearchParams(await c.req.text())
@@ -82,8 +82,9 @@ auth.post('/login', sameOriginForm, bodyLimit({ maxSize: 4096 }), async (c) => {
     digest(username),
     digest(expectedUsername),
   ])
-  const passwordMatches = crypto.subtle.timingSafeEqual(passwordHash, Uint8Array.fromHex(expectedHash))
-  const usernameMatches = crypto.subtle.timingSafeEqual(usernameHash, expectedUsernameHash)
+  const equal = c.env.compareBytes ?? crypto.subtle.timingSafeEqual.bind(crypto.subtle)
+  const passwordMatches = equal(new Uint8Array(passwordHash), Uint8Array.fromHex(expectedHash))
+  const usernameMatches = equal(usernameHash, expectedUsernameHash)
   if (!passwordMatches || !usernameMatches) return c.html(loginPage('Check your username and password.'), 401)
 
   const previousHash = await sessionHash(c)

@@ -5,10 +5,13 @@
     "test": "node --test \"tests/*.test.mjs\"",
     "dev": "cf dev",
     "build": "cf build",
+    "build:node": "vite build --config vite.node.config.ts",
+    "test:node": "pnpm run build:node && node --test tests/node-runtime.mjs",
     "deploy": "cf deploy",
     "typecheck": "cf workers types && tsc"
   },
   "dependencies": {
+    "@hono/node-server": "^2.2.0",
     "hono": "^5.0.0"
   },
   "devDependencies": {
