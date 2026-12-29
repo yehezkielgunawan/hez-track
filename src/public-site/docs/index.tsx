@@ -72,14 +72,20 @@ function QuickStart() {
       <h2 class={heading}>2. Install the tracker</h2>
       <p>Open <strong>Install tracker</strong>. Copy the full snippet from your dashboard into the{' '}
         <code>&lt;head&gt;</code> of your shared layout and publish the site. The snippet includes your hostname and site ID.</p>
-      <img class="rounded-lg border border-base-300" src="/docs/screenshots/install-tracker.png" width={1040} height={693}
-        alt="Install tracker panel with the tracking snippet highlighted." />
+      <img class="rounded-lg border border-base-300" src="/docs/screenshots/install-tracker.png" width={1040} height={600}
+        alt="Example Shop dashboard with the Install tracker panel open and the tracking snippet visible." />
       <h2 class={heading}>3. Check the dashboard</h2>
-      <p>Visit a published page, then refresh the dashboard with today’s UTC date in range.
-        Look for the path under <strong>Page views</strong>.</p>
+      <p>Visit a published page, then refresh the dashboard with the visit’s UTC date in range.
+        The <strong>Page views</strong> total should increase and the path should appear under <strong>Top pages</strong>.</p>
       <DashboardImage />
       <p>If the table is empty, <a class={link} href="/docs/troubleshooting">check the installation</a>.
         Otherwise, try <a class={link} href="/docs/events">tracking a custom event</a>.</p>
+      <h2 class={heading}>4. Try a tagged link</h2>
+      <p>Open a tagged link to your site in a fresh tab. Replace the example origin with your own:</p>
+      <pre class={code}><code>https://shop.example/pricing?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign=launch</code></pre>
+      <p>Refresh the dashboard to see <code>newsletter</code> under <strong>Top sources</strong>, <strong>Email</strong> under{' '}
+        <strong>Traffic channels</strong>, and <code>launch</code> under <strong>Campaigns</strong>. If an untagged arrival
+        has no available referrer, it appears as <strong>Direct / Unknown</strong>. Keep personal data out of campaign tags.</p>
     </>
   )
 }
@@ -93,7 +99,7 @@ function Events() {
       <p>After <a class={link} href="/docs/quick-start">installing the tracker</a>, open your published website
         and run this in the browser console once the page has loaded:</p>
       <pre class={code}><code>window.hezTrack.track('signup')</code></pre>
-      <p>Refresh your dashboard and look for <code>signup</code> in the <strong>Events</strong> table.</p>
+      <p>Refresh your dashboard and look for <code>signup</code> under <strong>Custom events</strong>.</p>
       <h2 class={heading}>Count real signups</h2>
       <p>Call <code>window.hezTrack?.track('signup')</code> after the signup succeeds.
         Use the same name each time so the counts stay together. Leave names, emails and other personal details out of events and paths.</p>

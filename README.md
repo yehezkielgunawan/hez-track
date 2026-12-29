@@ -90,7 +90,15 @@ Sign in, register a site using its exact origin (for example, `https://example.c
 
 Initial loads and pathname changes in single-page apps are tracked automatically. For a custom event, call `window.hezTrack?.track('signup')` after the script loads. Visit your site, trigger the event, then refresh the dashboard to see both counts. If the site sets a Content Security Policy, allow the Worker origin in `script-src` and `connect-src`.
 
-The tracker sends the pathname, and does not use visitor cookies or record IP addresses, query strings, or fragments. Avoid personal data in paths and event names. The collector is public: the site ID and browser origin check help route and filter data, but do not prevent a non-browser client from submitting fabricated events.
+The tracker sends the pathname. On an arrival it can also send the external referring hostname and these campaign parameters: `utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, and `utm_content`. It does not use visitor cookies or collect IP addresses, full referrer URLs, other query parameters, or fragments. Avoid personal data in paths, event names, and UTM values. The collector is public: the site ID and browser origin check help route and filter data, but do not prevent a non-browser client from submitting fabricated events.
+
+### Read the dashboard
+
+The site and UTC date filters apply to the summary cards, page view and event trends, source and channel charts, and ranked tables. Summary cards compare against the immediately preceding window of the same length when a comparison is available.
+
+An arrival is a page load with an external referrer or without a known referrer. Campaign tags take precedence when available. Same-host navigation, SPA route changes, and browser-reported reloads and history restores do not count as new arrivals. **Direct / Unknown** includes untagged arrivals from browsers or apps that hide the referrer. These counts are not sessions or unique visitors.
+
+Apply pending D1 migrations before deploying the new Worker. Older page views remain in totals, trends, and **Top pages**; only page views tracked after the update contribute to attribution. Existing tracker snippets pick up the new script without changes.
 
 ## Local development
 

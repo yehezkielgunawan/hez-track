@@ -1,8 +1,11 @@
+import { parseAttribution, type Attribution } from './attribution.ts'
+
 type TrackingPayload = {
   siteId: string
   type: 'pageview' | 'event'
   path: string
   name: string | null
+  attribution?: Attribution
 }
 
 export function parseTrackingPayload(payload: unknown): TrackingPayload | { error: string } {
@@ -24,5 +27,6 @@ export function parseTrackingPayload(payload: unknown): TrackingPayload | { erro
     return { error: 'Invalid path or event name.' }
   }
 
-  return { siteId, type, path: pathname, name: type === 'event' ? eventName : null }
+  const attribution = type === 'pageview' ? parseAttribution(payload as Record<string, unknown>) : undefined
+  return { siteId, type, path: pathname, name: type === 'event' ? eventName : null, ...(attribution && { attribution }) }
 }

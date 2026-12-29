@@ -1,5 +1,7 @@
 import type { PropsWithChildren } from 'hono/jsx'
-import type { Count } from './dashboard'
+import type { Analytics } from './analytics'
+import { DashboardAnalytics } from './components/dashboard-analytics'
+import type { Metric } from './components/traffic-chart'
 import { presets, type resolveDashboardRange } from './date-range'
 import type { Site } from './sites'
 
@@ -76,36 +78,13 @@ function ErrorAlert({ message }: { message: string }) {
   return <div role="alert" class="alert alert-error alert-soft my-4 sm:alert-horizontal">{message}</div>
 }
 
-function Counts({ title, label, rows }: { title: string; label: string; rows: Count[] }) {
-  return (
-    <section class={panel}>
-      <h2 class="mb-3 text-xl font-bold">{title}</h2>
-      {rows.length === 0 ? <p class="text-base-content/75">Nothing recorded in this date range.</p> : (
-        <div class="overflow-x-auto">
-          <table class="table table-sm font-mono">
-            <thead>
-              <tr><th scope="col">{label}</th><th scope="col" class="text-right">Count</th></tr>
-            </thead>
-            <tbody>{rows.map((row) => (
-              <tr>
-                <th scope="row" class="wrap-anywhere whitespace-normal font-normal">{row.label}</th>
-                <td class="text-right tabular-nums">{row.count}</td>
-              </tr>
-            ))}</tbody>
-          </table>
-        </div>
-      )}
-    </section>
-  )
-}
-
 type DashboardProps = {
   publicSiteEnabled: boolean
   sites: Site[]
   selected?: Site
   filter: ReturnType<typeof resolveDashboardRange>
-  pageViews: Count[]
-  events: Count[]
+  analytics?: Analytics
+  metric?: Metric
   trackerUrl: string
   error?: string
 }
@@ -115,7 +94,11 @@ const utcTime = new Intl.DateTimeFormat('en-US', {
   hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
 })
 
-function DashboardFilters({ sites, selected, filter }: Pick<DashboardProps, 'sites' | 'filter'> & { selected: Site }) {
+function dashboardUrl(site: string, date: { range: string } | { from: string; to: string }, metric: Metric) {
+  return `/dashboard?${new URLSearchParams({ site, ...date, ...(metric === 'events' && { metric }) })}`
+}
+
+function DashboardFilters({ sites, selected, filter, metric }: Pick<DashboardProps, 'sites' | 'filter'> & { selected: Site; metric: Metric }) {
   const { preset, from, to, bounds } = filter
   return (
     <div class="my-5 flex flex-col items-start gap-4 font-mono text-xs lg:flex-row">
@@ -125,6 +108,7 @@ function DashboardFilters({ sites, selected, filter }: Pick<DashboardProps, 'sit
             {sites.map((site) => <option value={site.id} selected={site.id === selected.id}>{site.name}</option>)}
           </select>
         </label>
+        {metric === 'events' && <input type="hidden" name="metric" value={metric} />}
         {preset ? <input type="hidden" name="range" value={preset} /> : (
           <>
             <input type="hidden" name="from" value={from} />
@@ -138,13 +122,14 @@ function DashboardFilters({ sites, selected, filter }: Pick<DashboardProps, 'sit
         <div class="flex flex-wrap items-start gap-2">
           {presets.map(({ value, label }) => (
             <a class={`btn ${preset === value ? 'btn-primary' : 'bg-base-200'}`}
-              href={`/dashboard?${new URLSearchParams({ site: selected.id, range: value })}`}
+              href={dashboardUrl(selected.id, { range: value }, metric)}
               aria-current={preset === value ? 'true' : undefined}>{label}</a>
           ))}
           <details class="contents open:[&::details-content]:basis-full" open={!preset}>
             <summary class={`btn ${preset ? 'bg-base-200' : 'btn-primary'}`}>Custom</summary>
             <form method="get" action="/dashboard" class="flex flex-wrap items-end gap-3" aria-label="Custom date range">
               <input type="hidden" name="site" value={selected.id} />
+              {metric === 'events' && <input type="hidden" name="metric" value={metric} />}
               <label class={field}>From (UTC)
                 <input class="input w-full bg-base-200 sm:w-auto" type="date" name="from" value={from} required />
               </label>
@@ -163,9 +148,20 @@ function DashboardFilters({ sites, selected, filter }: Pick<DashboardProps, 'sit
   )
 }
 
-export function dashboardPage({ sites, selected, filter, pageViews, events, trackerUrl, error, publicSiteEnabled }: DashboardProps) {
+export function dashboardPage({ sites, selected, filter, analytics, metric = 'pageViews', trackerUrl, error, publicSiteEnabled }: DashboardProps) {
   const guide = publicSiteEnabled ? '/docs/quick-start' : 'https://github.com/yehezkielgunawan/hez-track/blob/main/docs/quick-start.md'
   const quickStart = <a class="link link-primary" href={guide}>Quick start guide</a>
+  const date = filter.preset ? { range: filter.preset } : { from: filter.from, to: filter.to }
+  const showSetup = !analytics || (analytics.totals.pageViews.count === 0 && analytics.totals.events.count === 0)
+  const installTracker = selected && (
+    <details open={showSetup} class={panel}>
+      <summary class="cursor-pointer font-bold focus-visible:outline-2 focus-visible:outline-primary">Install tracker</summary>
+      <p class="my-3 text-base-content/75">Copy this snippet into the head of your site. See the {quickStart} for an example.</p>
+      <label class={field}>Tracking snippet
+        <textarea class="textarea w-full resize-y bg-base-200" readonly rows={3}>{`<script defer src="${trackerUrl}" data-site="${selected.id}"></script>`}</textarea>
+      </label>
+    </details>
+  )
   return (
     <Layout title="Analytics">
       <main class="mx-auto max-w-[70rem] px-5 pt-8 pb-16">
@@ -180,18 +176,11 @@ export function dashboardPage({ sites, selected, filter, pageViews, events, trac
         {error && <ErrorAlert message={error} />}
         {selected && (
           <>
-            <DashboardFilters sites={sites} selected={selected} filter={filter} />
-            <div class="grid gap-4 md:grid-cols-2">
-              <Counts title="Page views" label="Path" rows={pageViews} />
-              <Counts title="Events" label="Name" rows={events} />
-            </div>
-            <details open={pageViews.length === 0 && events.length === 0} class={panel}>
-              <summary class="cursor-pointer font-bold focus-visible:outline-2 focus-visible:outline-primary">Install tracker</summary>
-              <p class="my-3 text-base-content/75">Copy this snippet into the head of your site. See the {quickStart} for an example.</p>
-              <label class={field}>Tracking snippet
-                <textarea class="textarea w-full resize-y bg-base-200" readonly rows={3}>{`<script defer src="${trackerUrl}" data-site="${selected.id}"></script>`}</textarea>
-              </label>
-            </details>
+            <DashboardFilters sites={sites} selected={selected} filter={filter} metric={metric} />
+            {showSetup && installTracker}
+            {analytics && <DashboardAnalytics analytics={analytics} metric={metric}
+              pageViewsHref={dashboardUrl(selected.id, date, 'pageViews')} eventsHref={dashboardUrl(selected.id, date, 'events')} />}
+            {!showSetup && installTracker}
           </>
         )}
         <details open={!selected || Boolean(error)} class={panel}>
