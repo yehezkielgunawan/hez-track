@@ -1,10 +1,17 @@
 # <img src="./src/logo.svg" alt="" width="32" height="32"> Hez Track
 
-Hez Track is a self-hostable website analytics app. Run your own instance to register sites and see page views by path and custom events by name.
+Hez Track is a self-hostable website analytics app. See which pages people visit, which events they trigger, and where they come from. Compare traffic over time and measure tagged campaigns without visitor cookies.
 
 **Cloudflare Workers is currently the only supported deployment target.** Your instance runs in your own Cloudflare account and uses one Worker and one D1 database.
 
 Already running Hez Track? Follow the [Quick start guide](docs/quick-start.md) to record your first page view.
+
+<details>
+<summary>Preview the analytics dashboard</summary>
+
+![Example Shop dashboard showing page view trends, traffic sources and channels, top pages, and campaigns.](docs/images/first-page-view.png)
+
+</details>
 
 ## Optional public website
 
@@ -80,6 +87,16 @@ The **Checks** workflow runs tests, type checking, and a build on pull requests 
 
 A migration failure stops the release. If deployment fails after a migration succeeds, the previous Worker can still be serving traffic against the migrated database. Keep production migrations compatible with that Worker.
 
+### Upgrade an existing instance
+
+Keep your existing Worker and D1 database. If you use the [Deploy to Cloudflare workflow](#deploy-from-github-actions), it applies pending migrations before deploying the Worker. For a manual upgrade, update your checkout and set `D1_DATABASE_ID` to the existing database ID. Then run this command before deploying:
+
+```sh
+pnpm exec cf d1 migrations apply "$D1_DATABASE_ID"
+```
+
+`0002_traffic_attribution.sql` adds fields without rewriting older page views. Those views remain in totals, trends, and **Top pages**, but have no attribution to backfill. Existing tracker snippets do not need to change.
+
 ## Track a website
 
 Sign in, register a site using its exact origin (for example, `https://example.com`), and copy the snippet shown in the dashboard into the site's `<head>`:
@@ -92,13 +109,15 @@ Initial loads and pathname changes in single-page apps are tracked automatically
 
 The tracker sends the pathname. On an arrival it can also send the external referring hostname and these campaign parameters: `utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, and `utm_content`. It does not use visitor cookies or collect IP addresses, full referrer URLs, other query parameters, or fragments. Avoid personal data in paths, event names, and UTM values. The collector is public: the site ID and browser origin check help route and filter data, but do not prevent a non-browser client from submitting fabricated events.
 
+See [Privacy and data collection](docs/privacy.md) for the full list of stored fields and how the owner sign-in cookie differs from visitor tracking.
+
 ### Read the dashboard
 
 The site and UTC date filters apply to the summary cards, page view and event trends, source and channel charts, and ranked tables. Summary cards compare against the immediately preceding window of the same length when a comparison is available.
 
-An arrival is a page load with an external referrer or without a known referrer. Campaign tags take precedence when available. Same-host navigation, SPA route changes, and browser-reported reloads and history restores do not count as new arrivals. **Direct / Unknown** includes untagged arrivals from browsers or apps that hide the referrer. These counts are not sessions or unique visitors.
+See [Understand the dashboard](docs/dashboard.md) for the metrics and [Traffic sources and campaigns](docs/traffic-sources.md) for UTM examples.
 
-Apply pending D1 migrations before deploying the new Worker. Older page views remain in totals, trends, and **Top pages**; only page views tracked after the update contribute to attribution. Existing tracker snippets pick up the new script without changes.
+An arrival is a page load with an external referrer or without a known referrer. Campaign tags take precedence when available. Same-host navigation, SPA route changes, and browser-reported reloads and history restores do not count as new arrivals. **Direct / Unknown** includes untagged arrivals from browsers or apps that hide the referrer. These counts are not sessions or unique visitors.
 
 ## Local development
 

@@ -50,9 +50,18 @@ https://shop.example/pricing?utm_source=newsletter&utm_medium=email&utm_campaign
 
 Refresh the dashboard to see `newsletter` under **Top sources**, **Email** under **Traffic channels**, and `launch` under **Campaigns**. Untagged arrivals with no available referrer appear as **Direct / Unknown**. Keep personal data out of campaign tags.
 
+Learn how to [read the dashboard](dashboard.md) or [tag and interpret traffic sources](traffic-sources.md).
+See [Privacy and data collection](privacy.md) for what the tracker stores.
+
 ## If nothing appears
 
 - **Check the registered origin.** It must match the address of the tracked page, including `http` versus `https`, `www`, and any non-default port.
 - **Check the browser’s Network panel.** Reload the tracked page and look for `tracker.js` and a `POST` to `/api/collect` on your Hez Track hostname. A successful collection request returns `204`. If the script is missing or the request fails, confirm the published page uses the full snippet from the right site.
 - **Check blocking rules.** If your website has a Content Security Policy, allow the Hez Track origin in both `script-src` and `connect-src`. Check whether a browser extension blocked the script or request.
 - **Check the report filters.** Select the site you registered, include the current UTC date, and refresh the dashboard.
+
+## If page views appear without a source
+
+- **Direct / Unknown:** No external referrer or campaign tag was available. Browsers and apps can hide referrers; try a tagged link instead.
+- **No campaign row:** Include a nonblank `utm_campaign` in the landing URL. Open it in a fresh tab, check that redirects keep the tags, and refresh the dashboard with the arrival in range.
+- **Older traffic or internal navigation:** Older page views are not backfilled. Internal navigation and reloads are unsuitable for testing new arrivals.

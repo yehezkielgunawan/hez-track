@@ -3,7 +3,10 @@ import { DashboardImage, PublicLayout, repository } from '../layout'
 export const guides = [
   { path: '/docs/deployment', title: 'Deploy to Cloudflare', content: Deployment },
   { path: '/docs/quick-start', title: 'Record your first page view', content: QuickStart },
+  { path: '/docs/dashboard', title: 'Understand the dashboard', content: Dashboard },
+  { path: '/docs/traffic-sources', title: 'Traffic sources and campaigns', content: TrafficSources },
   { path: '/docs/events', title: 'Track custom events', content: Events },
+  { path: '/docs/privacy', title: 'Privacy and data collection', content: Privacy },
   { path: '/docs/troubleshooting', title: 'Troubleshooting', content: Troubleshooting },
 ]
 
@@ -56,6 +59,15 @@ OWNER_PASSWORD_HASH=paste-the-salt-and-hash-here`}</code></pre>
       <pre class={code}><code>pnpm run deploy --no-provision --secrets-file .env</code></pre>
       <p>Open <code>/login</code> on your new Worker URL, sign in, then{' '}
         <a class={link} href="/docs/quick-start">record your first page view</a>.</p>
+      <h2 class={heading}>Upgrade an existing instance</h2>
+      <p>Keep the same Worker and D1 database. If you deploy through GitHub Actions, run{' '}
+        <a class={link} href={`${repository}/actions/workflows/deploy.yml`}>Deploy to Cloudflare</a> on the default branch.
+        The workflow applies pending migrations before deploying the Worker.</p>
+      <p>For a manual deployment, update your checkout, set <code>D1_DATABASE_ID</code> to your existing database ID,
+        and run this command before deploying:</p>
+      <pre class={code}><code>{'pnpm exec cf d1 migrations apply "$D1_DATABASE_ID"'}</code></pre>
+      <p>The traffic attribution migration adds fields without rewriting existing page views.
+        Earlier records remain in the dashboard but have no traffic sources to backfill. Installed snippets do not need to change.</p>
     </>
   )
 }
@@ -86,6 +98,70 @@ function QuickStart() {
       <p>Refresh the dashboard to see <code>newsletter</code> under <strong>Top sources</strong>, <strong>Email</strong> under{' '}
         <strong>Traffic channels</strong>, and <code>launch</code> under <strong>Campaigns</strong>. If an untagged arrival
         has no available referrer, it appears as <strong>Direct / Unknown</strong>. Keep personal data out of campaign tags.</p>
+      <p><a class={link} href="/docs/dashboard">Learn how to read the dashboard</a> or{' '}
+        <a class={link} href="/docs/traffic-sources">see how traffic sources are assigned</a>.</p>
+      <p>See <a class={link} href="/docs/privacy">Privacy and data collection</a> for what the tracker stores.</p>
+    </>
+  )
+}
+
+function Dashboard() {
+  return (
+    <>
+      <p>Choose a site and a time range to filter every chart and table. The dashboard uses UTC. Presets such as
+        <strong> 24 hours</strong> and <strong>7 days</strong> are rolling windows; a custom range includes both calendar dates.</p>
+      <h2 class={heading}>Read the summary cards</h2>
+      <ul class="list-disc space-y-2 ps-5">
+        <li><strong>Page views:</strong> recorded page loads and pathname changes.</li>
+        <li><strong>Custom events:</strong> recorded named actions, such as <code>signup</code>.</li>
+        <li><strong>Referrals:</strong> recorded arrivals with an external referring hostname, across all channels.
+          This can include search and social arrivals as well as the Referral channel.</li>
+      </ul>
+      <p>Percentages compare the selected window with the immediately preceding window of the same length.
+        For example, 120 views after a period with 100 views is a 20% increase. No percentage is shown if the previous
+        count was zero, or for referrals if either period contains page views without attribution data.</p>
+      <h2 class={heading}>Read the charts and tables</h2>
+      <p>Switch between <strong>Page views</strong> and <strong>Events</strong> in <strong>Traffic overview</strong>.
+        Short ranges use hourly or daily intervals; longer ranges can use weeks or groups of months.
+        Open <strong>Show exact values</strong> to see counts for each interval, including zeros.</p>
+      <p><strong>Top pages</strong> groups views by pathname; <strong>Custom events</strong> groups actions by name.
+        <strong> Top sources</strong> and <strong>Traffic channels</strong> show shares of recorded arrivals,
+        and <strong>Campaigns</strong> groups arrivals by campaign name, source, and medium.
+        See <a class={link} href="/docs/traffic-sources">Traffic sources and campaigns</a> for examples.</p>
+      <DashboardImage />
+      <p>Older page views still appear in totals, trends, and page rankings. If they were collected before attribution
+        was available, they are excluded from source and channel reports. Arrivals are not unique visitors or sessions.</p>
+    </>
+  )
+}
+
+function TrafficSources() {
+  return (
+    <>
+      <p>Hez Track records an arrival when a page loads from an external site or has no known referrer.
+        It also reads supported UTM tags on that landing URL. Same-host navigation, in-app path changes, and reloads
+        or history restores identified by the browser still count as page views when tracked, but do not add arrivals.</p>
+      <h2 class={heading}>Tag links you share</h2>
+      <pre class={code}><code>https://shop.example/pricing?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign=launch</code></pre>
+      <ul class="list-disc space-y-2 ps-5">
+        <li><code>utm_source</code> identifies where you shared the link, such as <code>newsletter</code>.</li>
+        <li><code>utm_medium</code> describes the channel, such as <code>email</code>, <code>social</code>, or <code>cpc</code>.</li>
+        <li><code>utm_campaign</code> names the campaign. Include it to see a row in <strong>Campaigns</strong>.</li>
+        <li><code>utm_term</code> and <code>utm_content</code> are optional keyword or creative labels. They are collected
+          but not shown as separate dashboard breakdowns.</li>
+      </ul>
+      <p>Test a tagged link in a fresh tab. The example shows <code>newsletter</code> in <strong>Top sources</strong>,
+        <strong> Email</strong> in <strong>Traffic channels</strong>, and <code>launch</code> in <strong>Campaigns</strong>.</p>
+      <h2 class={heading}>How sources and channels are assigned</h2>
+      <p><strong>Top sources</strong> uses <code>utm_source</code> first, then the external referring hostname.
+        An arrival with other UTM tags but neither source signal is listed as <strong>Unspecified campaign source</strong>.</p>
+      <p><strong>Traffic channels</strong> uses a recognized <code>utm_medium</code> first. Otherwise, it checks the
+        source tag, or the referring hostname if there is no source tag, for known search and social sites.
+        Unclassified tagged traffic goes to <strong>Other</strong>. Untagged traffic with an external referrer
+        goes to <strong>Referral</strong> if no more specific channel matches.</p>
+      <p><strong>Direct / Unknown</strong> means no external referrer or campaign tags were available. It can include
+        typed addresses, bookmarks, and links from browsers or apps that hide the referrer.</p>
+      <p>Keep personal data out of your tags. See <a class={link} href="/docs/privacy">what the tracker stores</a>.</p>
     </>
   )
 }
@@ -107,6 +183,29 @@ function Events() {
   )
 }
 
+function Privacy() {
+  return (
+    <>
+      <p>Hez Track runs in your Cloudflare account and stores analytics in your D1 database.</p>
+      <h2 class={heading}>What the tracker stores</h2>
+      <ul class="list-disc space-y-2 ps-5">
+        <li>For each record: the registered site, pathname, record type, and collection time.</li>
+        <li>For a custom event: its name, such as <code>signup</code>.</li>
+        <li>For a page view: whether it was an arrival, and for arrivals the external referring hostname and any
+          supported <a class={link} href="/docs/traffic-sources">UTM values</a> that are available.</li>
+      </ul>
+      <p>The tracker does not store visitor IP addresses, full referring URLs, URL fragments, or query parameters
+        other than the supported UTM tags. Keep personal information out of paths, event names, and campaign tags.</p>
+      <h2 class={heading}>Cookies and attribution</h2>
+      <p>The tracker does not set visitor cookies or assign visitor IDs. The owner dashboard uses a separate
+        sign-in cookie. The tracker does not connect later page views or custom events to an arrival, so the arrival
+        reports cannot identify unique visitors or sessions.</p>
+      <p>Browsers and apps can withhold a referrer, and older records have no attribution to recover.
+        Infrastructure logging, if enabled on your deployment, is separate from the analytics records.</p>
+    </>
+  )
+}
+
 function Troubleshooting() {
   return (
     <>
@@ -121,6 +220,16 @@ function Troubleshooting() {
       <h2 class={heading}>Check blocking rules</h2>
       <p>Check whether a browser extension blocked the request. If your website uses a Content Security Policy,
         allow your Hez Track origin in both <code>script-src</code> and <code>connect-src</code>.</p>
+      <h2 class={heading}>Page views show up, but the source is missing</h2>
+      <ul class="list-disc space-y-2 ps-5">
+        <li><strong>Direct / Unknown:</strong> the tracker had neither an external referrer nor a campaign tag.
+          Browsers and apps can hide referrers. Try a tagged link to test attribution without a referrer.</li>
+        <li><strong>No campaign row:</strong> include a nonblank <code>utm_campaign</code> in the landing URL.
+          Open the link in a fresh tab, check that redirects keep the tags, and refresh the dashboard with the arrival in range.</li>
+        <li><strong>Older traffic:</strong> page views collected before the attribution update will not show in
+          acquisition reports. Internal navigation and reloads are also unsuitable for testing new arrivals.</li>
+      </ul>
+      <p>See <a class={link} href="/docs/traffic-sources">Traffic sources and campaigns</a> for a tagged URL you can try.</p>
     </>
   )
 }
