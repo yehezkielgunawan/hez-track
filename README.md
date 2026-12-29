@@ -87,6 +87,16 @@ The **Checks** workflow runs tests, type checking, and a build on pull requests 
 
 A migration failure stops the release. If deployment fails after a migration succeeds, the previous Worker can still be serving traffic against the migrated database. Keep production migrations compatible with that Worker.
 
+### Upgrade an existing instance
+
+Keep your existing Worker and D1 database. If you use the [Deploy to Cloudflare workflow](#deploy-from-github-actions), it applies pending migrations before deploying the Worker. For a manual upgrade, update your checkout and set `D1_DATABASE_ID` to the existing database ID. Then run this command before deploying:
+
+```sh
+pnpm exec cf d1 migrations apply "$D1_DATABASE_ID"
+```
+
+`0002_traffic_attribution.sql` adds fields without rewriting older page views. Those views remain in totals, trends, and **Top pages**, but have no attribution to backfill. Existing tracker snippets do not need to change.
+
 ## Track a website
 
 Sign in, register a site using its exact origin (for example, `https://example.com`), and copy the snippet shown in the dashboard into the site's `<head>`:
@@ -108,8 +118,6 @@ The site and UTC date filters apply to the summary cards, page view and event tr
 See [Understand the dashboard](docs/dashboard.md) for the metrics and [Traffic sources and campaigns](docs/traffic-sources.md) for UTM examples.
 
 An arrival is a page load with an external referrer or without a known referrer. Campaign tags take precedence when available. Same-host navigation, SPA route changes, and browser-reported reloads and history restores do not count as new arrivals. **Direct / Unknown** includes untagged arrivals from browsers or apps that hide the referrer. These counts are not sessions or unique visitors.
-
-Apply pending D1 migrations before deploying the new Worker. Older page views remain in totals, trends, and **Top pages**; only page views tracked after the update contribute to attribution. Existing tracker snippets pick up the new script without changes.
 
 ## Local development
 

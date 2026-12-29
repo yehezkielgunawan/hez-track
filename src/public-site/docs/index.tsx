@@ -59,6 +59,15 @@ OWNER_PASSWORD_HASH=paste-the-salt-and-hash-here`}</code></pre>
       <pre class={code}><code>pnpm run deploy --no-provision --secrets-file .env</code></pre>
       <p>Open <code>/login</code> on your new Worker URL, sign in, then{' '}
         <a class={link} href="/docs/quick-start">record your first page view</a>.</p>
+      <h2 class={heading}>Upgrade an existing instance</h2>
+      <p>Keep the same Worker and D1 database. If you deploy through GitHub Actions, run{' '}
+        <a class={link} href={`${repository}/actions/workflows/deploy.yml`}>Deploy to Cloudflare</a> on the default branch.
+        The workflow applies pending migrations before deploying the Worker.</p>
+      <p>For a manual deployment, update your checkout, set <code>D1_DATABASE_ID</code> to your existing database ID,
+        and run this command before deploying:</p>
+      <pre class={code}><code>{'pnpm exec cf d1 migrations apply "$D1_DATABASE_ID"'}</code></pre>
+      <p>The traffic attribution migration adds fields without rewriting existing page views.
+        Earlier records remain in the dashboard but have no traffic sources to backfill. Installed snippets do not need to change.</p>
     </>
   )
 }
@@ -211,6 +220,16 @@ function Troubleshooting() {
       <h2 class={heading}>Check blocking rules</h2>
       <p>Check whether a browser extension blocked the request. If your website uses a Content Security Policy,
         allow your Hez Track origin in both <code>script-src</code> and <code>connect-src</code>.</p>
+      <h2 class={heading}>Page views show up, but the source is missing</h2>
+      <ul class="list-disc space-y-2 ps-5">
+        <li><strong>Direct / Unknown:</strong> the tracker had neither an external referrer nor a campaign tag.
+          Browsers and apps can hide referrers. Try a tagged link to test attribution without a referrer.</li>
+        <li><strong>No campaign row:</strong> include a nonblank <code>utm_campaign</code> in the landing URL.
+          Open the link in a fresh tab, check that redirects keep the tags, and refresh the dashboard with the arrival in range.</li>
+        <li><strong>Older traffic:</strong> page views collected before the attribution update will not show in
+          acquisition reports. Internal navigation and reloads are also unsuitable for testing new arrivals.</li>
+      </ul>
+      <p>See <a class={link} href="/docs/traffic-sources">Traffic sources and campaigns</a> for a tagged URL you can try.</p>
     </>
   )
 }
