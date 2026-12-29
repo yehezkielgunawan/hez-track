@@ -1,4 +1,5 @@
 import { day } from './date-range.ts'
+import type { Database } from './database/types'
 import { trafficChannel, type TrafficChannel } from './traffic-channels.ts'
 
 const hour = day / 24
@@ -106,7 +107,7 @@ function summarizeArrivals(rows: ArrivalRow[]) {
   }
 }
 
-export async function loadAnalytics(db: D1Database, siteId: string, bounds: Bounds): Promise<Analytics> {
+export async function loadAnalytics(db: Database, siteId: string, bounds: Bounds): Promise<Analytics> {
   const { start, endExclusive } = bounds
   const previousStart = start - (endExclusive - start)
   const buckets = trendBuckets(bounds)

@@ -11,12 +11,8 @@ const field = 'grid min-w-0 gap-1 font-mono text-xs'
 const controls = 'my-4 grid gap-3 sm:flex sm:flex-wrap sm:items-end'
 const panel = 'min-w-0 border-t border-base-300 py-4'
 
-const description = 'Self-hostable website analytics powered by Cloudflare Workers.'
-const socialImage = `https://og-image-rev.yehezgun.com/og?${new URLSearchParams({
-  title: 'Hez Track',
-  description,
-  siteName: 'Hez Track',
-})}`
+const description = 'Self-hostable website analytics without visitor cookies.'
+const socialImage = 'https://hez-track.yehezgun.com/og.png'
 const socialImageAlt = `Hez Track: ${description}`
 
 export function Layout({ title, children }: PropsWithChildren<{ title: string }>) {

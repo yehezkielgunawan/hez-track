@@ -5,16 +5,20 @@
     "test": "node --test \"tests/*.test.mjs\"",
     "dev": "cf dev",
     "build": "cf build",
+    "build:node": "vite build --config vite.node.config.ts",
+    "test:node": "pnpm run build:node && node --test tests/node-runtime.mjs",
     "deploy": "cf deploy",
     "typecheck": "cf workers types && tsc"
   },
   "dependencies": {
+    "@hono/node-server": "^2.2.0",
     "hono": "^5.0.0"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "^2.0.0-rc.10",
     "@hono/cli": "^1.0.0",
     "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
     "cf": "^1.0.0-rc.9",
     "daisyui": "^5.8.3",
     "tailwindcss": "^4.3.5",

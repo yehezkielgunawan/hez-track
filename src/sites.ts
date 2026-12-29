@@ -2,9 +2,11 @@ import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import { requireOwner, sameOriginForm } from './auth'
 
+import type { AppEnv } from './environment'
+
 export type Site = { id: string; name: string; origin: string }
 
-const sites = new Hono<{ Bindings: Env }>()
+const sites = new Hono<AppEnv>()
 
 sites.post('/sites', sameOriginForm, requireOwner, bodyLimit({ maxSize: 4096 }), async (c) => {
   const form = new URLSearchParams(await c.req.text())

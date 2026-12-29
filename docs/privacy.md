@@ -1,6 +1,6 @@
 # Privacy and data collection
 
-Hez Track runs in your Cloudflare account and stores analytics in your D1 database.
+Hez Track stores analytics in your Docker volume (SQLite) or your Cloudflare account (D1).
 
 ## What the tracker stores
 

@@ -24,5 +24,16 @@ jobs:
           node-version-file: '.nvmrc'
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
+      - run: pnpm run test:node
       - run: pnpm run typecheck
       - run: pnpm run build
+      - name: Smoke test Docker Compose and volume persistence
+        run: |
+          export OWNER_USERNAME=smoke
+          export OWNER_PASSWORD_HASH="$(node -p "const c=require('node:crypto'); c.randomBytes(16).toString('hex')+':'+c.randomBytes(32).toString('hex')")"
+          trap 'docker compose logs; docker compose down -v' EXIT
+          docker compose up -d --build --wait --wait-timeout 90
+          curl -fsS http://127.0.0.1:3000/login | grep -q 'Sign in'
+          docker compose exec -T app sh -c 'test "$(id -u)" != 0 && test -s /data/hez-track.sqlite && touch /data/probe'
+          docker compose up -d --force-recreate --wait --wait-timeout 90
+          docker compose exec -T app test -f /data/probe

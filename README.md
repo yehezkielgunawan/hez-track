@@ -2,7 +2,10 @@
 
 Hez Track is a self-hostable website analytics app. See which pages people visit, which events they trigger, and where they come from. Compare traffic over time and measure tagged campaigns without visitor cookies.
 
-**Cloudflare Workers is currently the only supported deployment target.** Your instance runs in your own Cloudflare account and uses one Worker and one D1 database.
+Choose where to run Hez Track:
+
+- [Docker Compose with SQLite](docs/docker.md) runs on a single host and keeps your data in a persistent volume. No Cloudflare account is required.
+- [Cloudflare Workers with D1](#deploy-to-cloudflare) runs in your Cloudflare account.
 
 Already running Hez Track? Follow the [Quick start guide](docs/quick-start.md) to record your first page view.
 
@@ -15,7 +18,7 @@ Already running Hez Track? Follow the [Quick start guide](docs/quick-start.md) t
 
 ## Optional public website
 
-By default, `/` redirects to `/dashboard` and `/docs` and its subpages return 404. To serve the landing page and guides from the same Worker, run `export PUBLIC_SITE_ENABLED=true` before starting local development or deploying. Only the exact value `true` enables the site. Restart locally or redeploy after changing it.
+By default, `/` redirects to `/dashboard` and `/docs` and its subpages return 404. To serve the landing page and guides, set `PUBLIC_SITE_ENABLED=true` in the Compose `.env` or run `export PUBLIC_SITE_ENABLED=true` before starting local development or deploying the Worker. Only the exact value `true` enables the site. Recreate the container or redeploy the Worker after changing it.
 
 The public pages show example screenshots. Your dashboard still requires sign-in. Its Quick Start link opens `/docs/quick-start` when enabled and the GitHub guide otherwise.
 
@@ -102,10 +105,10 @@ pnpm exec cf d1 migrations apply "$D1_DATABASE_ID"
 Sign in, register a site using its exact origin (for example, `https://example.com`), and copy the snippet shown in the dashboard into the site's `<head>`:
 
 ```html
-<script defer src="https://YOUR-WORKER-HOST/tracker.js" data-site="YOUR-SITE-ID"></script>
+<script defer src="https://YOUR-ANALYTICS-HOST/tracker.js" data-site="YOUR-SITE-ID"></script>
 ```
 
-Initial loads and pathname changes in single-page apps are tracked automatically. For a custom event, call `window.hezTrack?.track('signup')` after the script loads. Visit your site, trigger the event, then refresh the dashboard to see both counts. If the site sets a Content Security Policy, allow the Worker origin in `script-src` and `connect-src`.
+Initial loads and pathname changes in single-page apps are tracked automatically. For a custom event, call `window.hezTrack?.track('signup')` after the script loads. Visit your site, trigger the event, then refresh the dashboard to see both counts. If the site sets a Content Security Policy, allow the Hez Track origin in `script-src` and `connect-src`.
 
 The tracker sends the pathname. On an arrival it can also send the external referring hostname and these campaign parameters: `utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, and `utm_content`. It does not use visitor cookies or collect IP addresses, full referrer URLs, other query parameters, or fragments. Avoid personal data in paths, event names, and UTM values. The collector is public: the site ID and browser origin check help route and filter data, but do not prevent a non-browser client from submitting fabricated events.
 
@@ -133,6 +136,7 @@ pnpm run dev
 
 ```sh
 pnpm test
+pnpm run test:node
 pnpm run typecheck
 pnpm run build
 pnpm exec hono request /login

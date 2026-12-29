@@ -15,7 +15,7 @@ after(() => vite.close())
 const { default: app } = await vite.ssrLoadModule('/src/index.ts')
 const enabled = { PUBLIC_SITE_ENABLED: 'true' }
 const analyticsGuides = ['/docs/dashboard', '/docs/traffic-sources', '/docs/privacy']
-const guides = ['/docs/deployment', '/docs/quick-start', '/docs/events', '/docs/troubleshooting', ...analyticsGuides]
+const guides = ['/docs/deployment', '/docs/docker', '/docs/quick-start', '/docs/events', '/docs/troubleshooting', ...analyticsGuides]
 
 test('collection persists sanitized arrivals without reclassifying existing or legacy data', async (context) => {
   const { database, DB } = testDatabase(context)
@@ -104,7 +104,11 @@ test('only an explicit true enables the public site', async () => {
 })
 
 test('public pages and sign-in share one Hez Track social image', async () => {
-  const image = 'https://og-image-rev.yehezgun.com/og?title=Hez+Track&amp;description=Self-hostable+website+analytics+powered+by+Cloudflare+Workers.&amp;siteName=Hez+Track'
+  const image = 'https://hez-track.yehezgun.com/og.png'
+  const response = await app.request('/og.png', {}, enabled)
+  assert.equal(response.headers.get('content-type'), 'image/png')
+  const png = new DataView(await response.arrayBuffer())
+  assert.deepEqual([png.getUint32(16), png.getUint32(20)], [1200, 630])
   for (const path of ['/', '/docs', '/login']) {
     const response = await app.request(path, {}, enabled)
     const head = (await response.text()).split('</head>')[0]
@@ -119,6 +123,7 @@ test('landing page links to setup and shows the sample dashboard', async () => {
   assert.equal(response.status, 200)
   const html = await response.text()
   assert.match(html, /href="\/docs\/deployment"/)
+  assert.match(html, /href="\/docs\/docker"/)
   assert.match(html, /src="\/docs\/screenshots\/first-page-view.png"/)
   assert.match(html, /where visitors come from/)
 })
@@ -133,6 +138,11 @@ test('the guide index leads to working pages and local PNG screenshots', async (
     assert.equal(page.status, 200, path)
     const body = await page.text()
     assert.match(body, /<h1/)
+    if (path === '/docs/docker') {
+      assert.match(body, /docker compose up -d --build/)
+      assert.match(body, /PUBLIC_ORIGIN/)
+      assert.match(body, /SQLite/)
+    }
     if (path === '/docs/deployment') {
       assert.match(body, /Upgrade an existing instance/)
       assert.match(body, /pnpm exec cf d1 migrations apply/)
