@@ -1,10 +1,17 @@
 # <img src="./src/logo.svg" alt="" width="32" height="32"> Hez Track
 
-Hez Track is a self-hostable website analytics app. Run your own instance to register sites and see page views by path and custom events by name.
+Hez Track is a self-hostable website analytics app. See which pages people visit, which events they trigger, and where they come from. Compare traffic over time and measure tagged campaigns without visitor cookies.
 
 **Cloudflare Workers is currently the only supported deployment target.** Your instance runs in your own Cloudflare account and uses one Worker and one D1 database.
 
 Already running Hez Track? Follow the [Quick start guide](docs/quick-start.md) to record your first page view.
+
+<details>
+<summary>Preview the analytics dashboard</summary>
+
+![Example Shop dashboard showing page view trends, traffic sources and channels, top pages, and campaigns.](docs/images/first-page-view.png)
+
+</details>
 
 ## Optional public website
 

@@ -7,7 +7,7 @@ export function landingPage() {
         Analytics for my own sites.
       </h1>
       <p class="mt-5 text-lg leading-relaxed text-base-content/75 sm:text-xl">
-        I built Hez Track to see which pages people visit and which events they trigger.
+        I built Hez Track to see which pages people visit, which events they trigger, and where visitors come from.
         It runs in your Cloudflare account, without visitor cookies.
       </p>
       <div class="mt-7 flex flex-wrap items-center gap-x-8 gap-y-3">
@@ -16,7 +16,9 @@ export function landingPage() {
       </div>
       <figure class="mt-10 sm:mt-12">
         <DashboardImage />
-        <figcaption class="mt-3 text-sm text-base-content/70">The first visit to the pricing page on a sample site.</figcaption>
+        <figcaption class="mt-3 text-sm text-base-content/70">
+          The sample dashboard shows a page view trend and an arrival from a tagged email campaign.
+        </figcaption>
       </figure>
     </PublicLayout>
   )
