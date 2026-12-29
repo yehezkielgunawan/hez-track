@@ -1,0 +1,16 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${PORT:-3000}:3000"
+    environment:
+      OWNER_USERNAME: ${OWNER_USERNAME:?Set OWNER_USERNAME in .env}
+      OWNER_PASSWORD_HASH: ${OWNER_PASSWORD_HASH:?Set OWNER_PASSWORD_HASH in .env}
+      PUBLIC_SITE_ENABLED: ${PUBLIC_SITE_ENABLED:-false}
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-}
+    volumes:
+      - analytics:/data
+
+volumes:
+  analytics:

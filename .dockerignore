@@ -1,0 +1,12 @@
+**
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!tsconfig.json
+!vite.node.config.ts
+!src/**
+!docs/images/*.png
+!migrations/*.sql
+**/.env*
+**/*.sqlite*
+**/*.db*
