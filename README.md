@@ -99,6 +99,8 @@ Initial loads and pathname changes in single-page apps are tracked automatically
 
 The tracker sends the pathname. On an arrival it can also send the external referring hostname and these campaign parameters: `utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, and `utm_content`. It does not use visitor cookies or collect IP addresses, full referrer URLs, other query parameters, or fragments. Avoid personal data in paths, event names, and UTM values. The collector is public: the site ID and browser origin check help route and filter data, but do not prevent a non-browser client from submitting fabricated events.
 
+See [Privacy and data collection](docs/privacy.md) for the full list of stored fields and how the owner sign-in cookie differs from visitor tracking.
+
 ### Read the dashboard
 
 The site and UTC date filters apply to the summary cards, page view and event trends, source and channel charts, and ranked tables. Summary cards compare against the immediately preceding window of the same length when a comparison is available.

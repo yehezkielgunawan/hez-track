@@ -21,6 +21,7 @@ export function PublicLayout({ title, children }: PropsWithChildren<{ title: str
           <a class="link link-hover" href="/docs/quick-start">Quick start</a>
           <a class="link link-hover" href="/docs/events">Custom events</a>
           <a class="link link-hover" href="/docs/troubleshooting">Troubleshooting</a>
+          <a class="link link-hover" href="/docs/privacy">Privacy</a>
           <a class="link link-hover sm:ml-auto" href="/dashboard">Dashboard</a>
         </footer>
       </div>

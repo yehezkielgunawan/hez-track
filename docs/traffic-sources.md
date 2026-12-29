@@ -24,3 +24,5 @@ Test a tagged link in a fresh tab. The example shows `newsletter` under **Top so
 **Traffic channels** uses a recognized `utm_medium` first. Otherwise, Hez Track checks the source tag, or the referring hostname if there is no source tag, for known search and social sites. Unclassified tagged traffic goes to **Other**. Untagged traffic with an external referrer goes to **Referral** if no more specific channel matches.
 
 **Direct / Unknown** means no external referrer or campaign tags were available. It can include typed addresses, bookmarks, and links from browsers or apps that hide the referrer.
+
+Keep personal data out of your tags. See [Privacy and data collection](privacy.md) for what the tracker stores.

@@ -6,6 +6,7 @@ export const guides = [
   { path: '/docs/dashboard', title: 'Understand the dashboard', content: Dashboard },
   { path: '/docs/traffic-sources', title: 'Traffic sources and campaigns', content: TrafficSources },
   { path: '/docs/events', title: 'Track custom events', content: Events },
+  { path: '/docs/privacy', title: 'Privacy and data collection', content: Privacy },
   { path: '/docs/troubleshooting', title: 'Troubleshooting', content: Troubleshooting },
 ]
 
@@ -90,6 +91,7 @@ function QuickStart() {
         has no available referrer, it appears as <strong>Direct / Unknown</strong>. Keep personal data out of campaign tags.</p>
       <p><a class={link} href="/docs/dashboard">Learn how to read the dashboard</a> or{' '}
         <a class={link} href="/docs/traffic-sources">see how traffic sources are assigned</a>.</p>
+      <p>See <a class={link} href="/docs/privacy">Privacy and data collection</a> for what the tracker stores.</p>
     </>
   )
 }
@@ -150,6 +152,7 @@ function TrafficSources() {
         goes to <strong>Referral</strong> if no more specific channel matches.</p>
       <p><strong>Direct / Unknown</strong> means no external referrer or campaign tags were available. It can include
         typed addresses, bookmarks, and links from browsers or apps that hide the referrer.</p>
+      <p>Keep personal data out of your tags. See <a class={link} href="/docs/privacy">what the tracker stores</a>.</p>
     </>
   )
 }
@@ -167,6 +170,29 @@ function Events() {
       <h2 class={heading}>Count real signups</h2>
       <p>Call <code>window.hezTrack?.track('signup')</code> after the signup succeeds.
         Use the same name each time so the counts stay together. Leave names, emails and other personal details out of events and paths.</p>
+    </>
+  )
+}
+
+function Privacy() {
+  return (
+    <>
+      <p>Hez Track runs in your Cloudflare account and stores analytics in your D1 database.</p>
+      <h2 class={heading}>What the tracker stores</h2>
+      <ul class="list-disc space-y-2 ps-5">
+        <li>For each record: the registered site, pathname, record type, and collection time.</li>
+        <li>For a custom event: its name, such as <code>signup</code>.</li>
+        <li>For a page view: whether it was an arrival, and for arrivals the external referring hostname and any
+          supported <a class={link} href="/docs/traffic-sources">UTM values</a> that are available.</li>
+      </ul>
+      <p>The tracker does not store visitor IP addresses, full referring URLs, URL fragments, or query parameters
+        other than the supported UTM tags. Keep personal information out of paths, event names, and campaign tags.</p>
+      <h2 class={heading}>Cookies and attribution</h2>
+      <p>The tracker does not set visitor cookies or assign visitor IDs. The owner dashboard uses a separate
+        sign-in cookie. The tracker does not connect later page views or custom events to an arrival, so the arrival
+        reports cannot identify unique visitors or sessions.</p>
+      <p>Browsers and apps can withhold a referrer, and older records have no attribution to recover.
+        Infrastructure logging, if enabled on your deployment, is separate from the analytics records.</p>
     </>
   )
 }

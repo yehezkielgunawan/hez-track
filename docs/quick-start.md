@@ -51,6 +51,7 @@ https://shop.example/pricing?utm_source=newsletter&utm_medium=email&utm_campaign
 Refresh the dashboard to see `newsletter` under **Top sources**, **Email** under **Traffic channels**, and `launch` under **Campaigns**. Untagged arrivals with no available referrer appear as **Direct / Unknown**. Keep personal data out of campaign tags.
 
 Learn how to [read the dashboard](dashboard.md) or [tag and interpret traffic sources](traffic-sources.md).
+See [Privacy and data collection](privacy.md) for what the tracker stores.
 
 ## If nothing appears
 
