@@ -1,6 +1,6 @@
 # Quick start: record your first page view
 
-You’ll need a running Hez Track instance, its owner login, and a website you can edit. If you still need an instance, follow [Deploy to Cloudflare](../README.md#deploy-to-cloudflare) first.
+You’ll need a running Hez Track instance, its owner login, and a website you can edit. If you still need an instance, deploy with [Docker](docker.md) or [Cloudflare](../README.md#deploy-to-cloudflare) first.
 
 ## 1. Register your website
 

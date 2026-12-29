@@ -8,10 +8,11 @@ export function landingPage() {
       </h1>
       <p class="mt-5 text-lg leading-relaxed text-base-content/75 sm:text-xl">
         I built Hez Track to see which pages people visit, which events they trigger, and where visitors come from.
-        It runs in your Cloudflare account, without visitor cookies.
+        Run it on your own server or in your Cloudflare account, without visitor cookies.
       </p>
       <div class="mt-7 flex flex-wrap items-center gap-x-8 gap-y-3">
-        <a class="link link-hover link-primary font-semibold" href="/docs/deployment">Set up Hez Track →</a>
+        <a class="link link-hover link-primary font-semibold" href="/docs/docker">Deploy with Docker →</a>
+        <a class="link link-hover link-primary font-semibold" href="/docs/deployment">Deploy to Cloudflare →</a>
         <a class="link link-hover text-base-content/75" href={repository}>Read the source ↗</a>
       </div>
       <figure class="mt-10 sm:mt-12">

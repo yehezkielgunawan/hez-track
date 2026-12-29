@@ -2,6 +2,7 @@ import { DashboardImage, PublicLayout, repository } from '../layout'
 
 export const guides = [
   { path: '/docs/deployment', title: 'Deploy to Cloudflare', content: Deployment },
+  { path: '/docs/docker', title: 'Deploy with Docker', content: Docker },
   { path: '/docs/quick-start', title: 'Record your first page view', content: QuickStart },
   { path: '/docs/dashboard', title: 'Understand the dashboard', content: Dashboard },
   { path: '/docs/traffic-sources', title: 'Traffic sources and campaigns', content: TrafficSources },
@@ -32,6 +33,22 @@ export function docsPage(guide?: typeof guides[number]) {
         </ul>
       )}
     </PublicLayout>
+  )
+}
+
+function Docker() {
+  return (
+    <>
+      <p>Clone the <a class={link} href={repository}>repository</a> on a server with Docker Compose v2.
+        Copy <code>.env.example</code> to <code>.env</code> and set <code>OWNER_USERNAME</code> and{' '}
+        <code>OWNER_PASSWORD_HASH</code> using the <a class={link} href={`${repository}/blob/main/docs/docker.md`}>password instructions</a>.</p>
+      <pre class={code}><code>docker compose up -d --build</code></pre>
+      <p>Open <code>http://localhost:3000/login</code>. For public tracking, put an HTTPS reverse proxy
+        in front of the app and set <code>PUBLIC_ORIGIN</code> to your external origin without a trailing slash.
+        Run <code>docker compose up -d</code> again and <a class={link} href="/docs/quick-start">register your site</a>.</p>
+      <p>SQLite stores your data in the <code>analytics</code> volume. Back it up before rebuilding.
+        The container applies pending migrations on startup.</p>
+    </>
   )
 }
 
@@ -75,7 +92,8 @@ OWNER_PASSWORD_HASH=paste-the-salt-and-hash-here`}</code></pre>
 function QuickStart() {
   return (
     <>
-      <p>Start with a <a class={link} href="/docs/deployment">running instance</a> and a website you can edit.</p>
+      <p>Start with a website you can edit and Hez Track running on{' '}
+        <a class={link} href="/docs/docker">Docker</a> or <a class={link} href="/docs/deployment">Cloudflare</a>.</p>
       <h2 class={heading}>1. Register your website</h2>
       <p>Sign in to your dashboard, open <strong>Register a site</strong> and enter a name and the exact origin visitors use.
         For <code>https://shop.example/pricing</code>, enter <code>https://shop.example</code>. Select <strong>Add site</strong>.</p>
@@ -186,7 +204,7 @@ function Events() {
 function Privacy() {
   return (
     <>
-      <p>Hez Track runs in your Cloudflare account and stores analytics in your D1 database.</p>
+      <p>Hez Track stores analytics in your Docker volume (SQLite) or your Cloudflare account (D1).</p>
       <h2 class={heading}>What the tracker stores</h2>
       <ul class="list-disc space-y-2 ps-5">
         <li>For each record: the registered site, pathname, record type, and collection time.</li>
