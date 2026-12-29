@@ -30,3 +30,26 @@ test('malformed and oversized tracking data are rejected', () => {
     error: 'Invalid path or event name.',
   })
 })
+
+test('arrival data is normalized and invalid optional fields are discarded', () => {
+  const result = parseTrackingPayload({
+    siteId, type: 'pageview', path: '/', entry: true, referrerDomain: 'WWW.Google.COM.',
+    utm_source: ' newsletter ', utm_medium: ' email ', utm_campaign: 'bad\nvalue',
+    utm_term: 'x'.repeat(201), utm_content: 'hero', private: 'ignored',
+  })
+  assert.deepEqual(result.attribution, {
+    entry: true, referrerDomain: 'www.google.com',
+    utm_source: 'newsletter', utm_medium: 'email', utm_campaign: null, utm_term: null, utm_content: 'hero',
+  })
+  for (const referrerDomain of ['https://google.com/a', 'google.com:80', 'user@google.com', '192.0.2.1', '[::1]']) {
+    assert.equal(parseTrackingPayload({ siteId, type: 'pageview', path: '/', entry: true, referrerDomain })
+      .attribution.referrerDomain, null)
+  }
+})
+
+test('old clients, internal page views and custom events cannot attach arrival metadata', () => {
+  const payload = { siteId, type: 'pageview', path: '/', utm_source: 'newsletter' }
+  assert.equal(parseTrackingPayload(payload).attribution, undefined)
+  assert.deepEqual(parseTrackingPayload({ ...payload, entry: false }).attribution, { entry: false })
+  assert.equal(parseTrackingPayload({ ...payload, type: 'event', name: 'signup', entry: true }).attribution, undefined)
+})

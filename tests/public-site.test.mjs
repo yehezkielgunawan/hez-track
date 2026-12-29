@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { after, test } from 'node:test'
 import { createServer } from 'vite'
 import { resolveDashboardRange } from '../src/date-range.ts'
+import { applyMigration, testDatabase } from './helpers/database.mjs'
 
 // Load JSX and inline assets without starting a listener or using local credentials.
 const vite = await createServer({
@@ -14,6 +15,34 @@ after(() => vite.close())
 const { default: app } = await vite.ssrLoadModule('/src/index.ts')
 const enabled = { PUBLIC_SITE_ENABLED: 'true' }
 const guides = ['/docs/deployment', '/docs/quick-start', '/docs/events', '/docs/troubleshooting']
+
+test('collection persists sanitized arrivals without reclassifying existing or legacy data', async (context) => {
+  const { database, DB } = testDatabase(context)
+  const site = '6e36e116-3cf1-4b95-9856-5d42a2ed3760'
+  const origin = 'https://shop.example'
+  database.prepare('INSERT INTO sites (id, name, origin) VALUES (?, ?, ?)').run(site, 'Shop', origin)
+  const oldInsert = database.prepare(
+    "INSERT INTO tracking_events (site_id, kind, path, occurred_at) VALUES (?, 'pageview', ?, 1)",
+  )
+  oldInsert.run(site, '/before')
+  applyMigration(database, '0002_traffic_attribution.sql')
+  oldInsert.run(site, '/previous-worker')
+  const collect = (fields, sender = origin) => app.request('/api/collect', {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain', Origin: sender },
+    body: JSON.stringify({ siteId: site, path: '/', type: 'pageview', ...fields }),
+  }, { DB })
+  assert.equal((await collect({}, 'https://wrong.example')).status, 403)
+  assert.equal((await collect({ path: '/old-client' })).status, 204)
+  assert.equal((await collect({ path: '/internal', entry: false, utm_source: 'ignored' })).status, 204)
+  assert.equal((await collect({ entry: true, referrerDomain: 'github.com', utm_campaign: 'launch' })).status, 204)
+  assert.equal((await collect({ path: '/same-host', entry: true, referrerDomain: 'SHOP.example.' })).status, 204)
+  const rows = database.prepare('SELECT path, is_entry, referrer_domain, utm_campaign FROM tracking_events ORDER BY id').all()
+  assert.deepEqual(rows.map((row) => Object.values(row)), [
+    ['/before', null, null, null], ['/previous-worker', null, null, null], ['/old-client', null, null, null],
+    ['/internal', 0, null, null], ['/', 1, 'github.com', 'launch'], ['/same-host', 0, null, null],
+  ])
+})
 
 test('only an explicit true enables the public site', async () => {
   for (const env of [{}, { PUBLIC_SITE_ENABLED: 'false' }, { PUBLIC_SITE_ENABLED: 'yes' }]) {
