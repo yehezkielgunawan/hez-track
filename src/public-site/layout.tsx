@@ -31,6 +31,6 @@ export function PublicLayout({ title, children }: PropsWithChildren<{ title: str
 export function DashboardImage() {
   return (
     <img class="w-full rounded-xl border border-base-300" src="/docs/screenshots/first-page-view.png"
-      width={1040} height={584} alt="Example Shop dashboard showing one page view for /pricing." />
+      width={1040} height={1536} alt="Example Shop dashboard showing a traffic chart, one page view for /pricing, and one email arrival." />
   )
 }

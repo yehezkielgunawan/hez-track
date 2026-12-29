@@ -18,17 +18,17 @@ On the new site’s dashboard, open **Install tracker** and copy the entire **Tr
 
 Copy the snippet from your own dashboard: it contains your Hez Track hostname and the ID of the site you registered.
 
-![The Example Shop dashboard with the Tracking snippet field outlined in green.](images/install-tracker.png)
+![The Example Shop dashboard with the Install tracker panel open and the Tracking snippet field visible.](images/install-tracker.png)
 
 *Copy the full script tag, including its `src` and `data-site` attributes.*
 
 ## 3. Verify a page view
 
-Open a page on the published site in a browser. Back in Hez Track, select the same site and a date range that includes today in UTC, then refresh the dashboard. **Page views** should show the path you visited.
+Open a page on the published site in a browser. Back in Hez Track, select the same site and a date range that includes the visit in UTC, then refresh the dashboard. The **Page views** total should increase, and **Top pages** should show the path you visited.
 
-![The Page views table with a highlighted row showing one view for the pricing path.](images/first-page-view.png)
+![The Example Shop dashboard showing one page view, a traffic chart, and one arrival from a tagged email campaign.](images/first-page-view.png)
 
-*In this example, opening `/pricing` adds one page view for that path.*
+*In this example, opening `/pricing` from a tagged newsletter adds one page view and one email arrival.*
 
 ## 4. Try a custom event
 
@@ -38,7 +38,17 @@ With the tracked site open and its tracker loaded, run this in that page’s bro
 window.hezTrack.track('signup')
 ```
 
-Refresh Hez Track and look for `signup` in the **Events** table. To track a real signup, call the same function from your site after the signup succeeds.
+Refresh Hez Track and look for `signup` under **Custom events**. To track a real signup, call the same function from your site after the signup succeeds.
+
+## 5. Try a tagged link
+
+Open a tagged URL in a fresh tab rather than following an internal link. Replace the example origin with your tracked site:
+
+```text
+https://shop.example/pricing?utm_source=newsletter&utm_medium=email&utm_campaign=launch
+```
+
+Refresh the dashboard to see `newsletter` under **Top sources**, **Email** under **Traffic channels**, and `launch` under **Campaigns**. Untagged arrivals with no available referrer appear as **Direct / Unknown**. Keep personal data out of campaign tags.
 
 ## If nothing appears
 
