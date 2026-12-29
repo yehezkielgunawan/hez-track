@@ -103,6 +103,8 @@ The tracker sends the pathname. On an arrival it can also send the external refe
 
 The site and UTC date filters apply to the summary cards, page view and event trends, source and channel charts, and ranked tables. Summary cards compare against the immediately preceding window of the same length when a comparison is available.
 
+See [Understand the dashboard](docs/dashboard.md) for the metrics and [Traffic sources and campaigns](docs/traffic-sources.md) for UTM examples.
+
 An arrival is a page load with an external referrer or without a known referrer. Campaign tags take precedence when available. Same-host navigation, SPA route changes, and browser-reported reloads and history restores do not count as new arrivals. **Direct / Unknown** includes untagged arrivals from browsers or apps that hide the referrer. These counts are not sessions or unique visitors.
 
 Apply pending D1 migrations before deploying the new Worker. Older page views remain in totals, trends, and **Top pages**; only page views tracked after the update contribute to attribution. Existing tracker snippets pick up the new script without changes.

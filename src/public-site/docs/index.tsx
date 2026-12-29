@@ -3,6 +3,8 @@ import { DashboardImage, PublicLayout, repository } from '../layout'
 export const guides = [
   { path: '/docs/deployment', title: 'Deploy to Cloudflare', content: Deployment },
   { path: '/docs/quick-start', title: 'Record your first page view', content: QuickStart },
+  { path: '/docs/dashboard', title: 'Understand the dashboard', content: Dashboard },
+  { path: '/docs/traffic-sources', title: 'Traffic sources and campaigns', content: TrafficSources },
   { path: '/docs/events', title: 'Track custom events', content: Events },
   { path: '/docs/troubleshooting', title: 'Troubleshooting', content: Troubleshooting },
 ]
@@ -86,6 +88,68 @@ function QuickStart() {
       <p>Refresh the dashboard to see <code>newsletter</code> under <strong>Top sources</strong>, <strong>Email</strong> under{' '}
         <strong>Traffic channels</strong>, and <code>launch</code> under <strong>Campaigns</strong>. If an untagged arrival
         has no available referrer, it appears as <strong>Direct / Unknown</strong>. Keep personal data out of campaign tags.</p>
+      <p><a class={link} href="/docs/dashboard">Learn how to read the dashboard</a> or{' '}
+        <a class={link} href="/docs/traffic-sources">see how traffic sources are assigned</a>.</p>
+    </>
+  )
+}
+
+function Dashboard() {
+  return (
+    <>
+      <p>Choose a site and a time range to filter every chart and table. The dashboard uses UTC. Presets such as
+        <strong> 24 hours</strong> and <strong>7 days</strong> are rolling windows; a custom range includes both calendar dates.</p>
+      <h2 class={heading}>Read the summary cards</h2>
+      <ul class="list-disc space-y-2 ps-5">
+        <li><strong>Page views:</strong> recorded page loads and pathname changes.</li>
+        <li><strong>Custom events:</strong> recorded named actions, such as <code>signup</code>.</li>
+        <li><strong>Referrals:</strong> recorded arrivals with an external referring hostname, across all channels.
+          This can include search and social arrivals as well as the Referral channel.</li>
+      </ul>
+      <p>Percentages compare the selected window with the immediately preceding window of the same length.
+        For example, 120 views after a period with 100 views is a 20% increase. No percentage is shown if the previous
+        count was zero, or for referrals if either period contains page views without attribution data.</p>
+      <h2 class={heading}>Read the charts and tables</h2>
+      <p>Switch between <strong>Page views</strong> and <strong>Events</strong> in <strong>Traffic overview</strong>.
+        Short ranges use hourly or daily intervals; longer ranges can use weeks or groups of months.
+        Open <strong>Show exact values</strong> to see counts for each interval, including zeros.</p>
+      <p><strong>Top pages</strong> groups views by pathname; <strong>Custom events</strong> groups actions by name.
+        <strong> Top sources</strong> and <strong>Traffic channels</strong> show shares of recorded arrivals,
+        and <strong>Campaigns</strong> groups arrivals by campaign name, source, and medium.
+        See <a class={link} href="/docs/traffic-sources">Traffic sources and campaigns</a> for examples.</p>
+      <DashboardImage />
+      <p>Older page views still appear in totals, trends, and page rankings. If they were collected before attribution
+        was available, they are excluded from source and channel reports. Arrivals are not unique visitors or sessions.</p>
+    </>
+  )
+}
+
+function TrafficSources() {
+  return (
+    <>
+      <p>Hez Track records an arrival when a page loads from an external site or has no known referrer.
+        It also reads supported UTM tags on that landing URL. Same-host navigation, in-app path changes, and reloads
+        or history restores identified by the browser still count as page views when tracked, but do not add arrivals.</p>
+      <h2 class={heading}>Tag links you share</h2>
+      <pre class={code}><code>https://shop.example/pricing?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign=launch</code></pre>
+      <ul class="list-disc space-y-2 ps-5">
+        <li><code>utm_source</code> identifies where you shared the link, such as <code>newsletter</code>.</li>
+        <li><code>utm_medium</code> describes the channel, such as <code>email</code>, <code>social</code>, or <code>cpc</code>.</li>
+        <li><code>utm_campaign</code> names the campaign. Include it to see a row in <strong>Campaigns</strong>.</li>
+        <li><code>utm_term</code> and <code>utm_content</code> are optional keyword or creative labels. They are collected
+          but not shown as separate dashboard breakdowns.</li>
+      </ul>
+      <p>Test a tagged link in a fresh tab. The example shows <code>newsletter</code> in <strong>Top sources</strong>,
+        <strong> Email</strong> in <strong>Traffic channels</strong>, and <code>launch</code> in <strong>Campaigns</strong>.</p>
+      <h2 class={heading}>How sources and channels are assigned</h2>
+      <p><strong>Top sources</strong> uses <code>utm_source</code> first, then the external referring hostname.
+        An arrival with other UTM tags but neither source signal is listed as <strong>Unspecified campaign source</strong>.</p>
+      <p><strong>Traffic channels</strong> uses a recognized <code>utm_medium</code> first. Otherwise, it checks the
+        source tag, or the referring hostname if there is no source tag, for known search and social sites.
+        Unclassified tagged traffic goes to <strong>Other</strong>. Untagged traffic with an external referrer
+        goes to <strong>Referral</strong> if no more specific channel matches.</p>
+      <p><strong>Direct / Unknown</strong> means no external referrer or campaign tags were available. It can include
+        typed addresses, bookmarks, and links from browsers or apps that hide the referrer.</p>
     </>
   )
 }
